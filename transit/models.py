@@ -31,7 +31,7 @@ class Station(models.Model):
         unique_together = ['line', 'direction', 'order']
 
     def __str__(self):
-        return f"{self.line.number} - {self.name}"
+        return f"[Linija {self.line.number}] {self.name}"
     
 class Schedule(models.Model):
     DAY_TYPE_CHOICES = [

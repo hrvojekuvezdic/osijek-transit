@@ -1,0 +1,33 @@
+from django.db import models
+from django.conf import settings
+from transit.models import Line, Station
+
+class Delay(models.Model):
+    DELAY_TYPE_CHOICES = [
+        ('MINOR', 'Manje kašnjenje'),
+        ('MAJOR', 'Veće kašnjenje'),
+        ('BREAKDOWN', 'Kvar'),
+        ('ACCIDENT', 'Nesreća'),
+    ]
+
+    reported_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        limit_choices_to={'role': 'DRIVER'}
+    )
+
+    line = models.ForeignKey(Line, on_delete=models.CASCADE)
+    station = models.ForeignKey(Station, on_delete=models.CASCADE, null=True, blank=True)
+    delay_type = models.CharField(max_length=20, choices=DELAY_TYPE_CHOICES)
+    delay_minutes = models.PositiveIntegerField()
+    description = models.TextField()
+    reported_at = models.DateTimeField(auto_now_add=True)
+    resolved = models.BooleanField(default=False)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        # - means descending (newest reports first)
+        ordering = ['-reported_at']
+
+    def __str__(self):
+        return f"{self.line.number} - {self.delay_minutes} min ({self.reported_at.strftime('%H:%M')})"
