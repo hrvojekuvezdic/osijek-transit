@@ -1,24 +1,54 @@
 from django.contrib import admin
-from .models import Line, Station, Schedule
+from .models import Line, Station, LineStation, Schedule
+
+
+class LineStationInline(admin.TabularInline):
+    model = LineStation
+    extra = 1
+    fields = ['station', 'direction', 'order']
+    ordering = ['direction', 'order']
+
 
 class LineAdmin(admin.ModelAdmin):
-    list_display = ['number', 'name', 'color']
+    list_display = ['number', 'name', 'color', 'is_active']
     search_fields = ['number', 'name']
+    list_filter = ['is_active']
+    inlines = [LineStationInline]
+
 
 class StationAdmin(admin.ModelAdmin):
-    list_display = ['name', 'line', 'direction', 'order']
-    list_filter = ['line', 'direction']
+    list_display = ['name', 'address']
     search_fields = ['name', 'address']
+    ordering = ['name']
+
+
+class LineStationAdmin(admin.ModelAdmin):
+    list_display = ['line', 'station', 'direction', 'order']
+    list_filter = ['line', 'direction']
+    search_fields = ['line__number', 'station__name']
     ordering = ['line', 'direction', 'order']
 
+
 class ScheduleAdmin(admin.ModelAdmin):
-    list_display = ['station', 'arrival_time', 'day_type']
+    list_display = ['get_line', 'get_station', 'get_direction', 'arrival_time', 'day_type']
+    list_filter = ['day_type', 'line_station__line', 'line_station__direction']
+    search_fields = ['line_station__station__name', 'line_station__line__number']
+    ordering = ['line_station__line__number', 'line_station__order', 'day_type', 'arrival_time']
+    
+    @admin.display(description='Linija', ordering='line_station__line__number')
+    def get_line(self, obj):
+        return obj.line_station.line.number
+    
+    @admin.display(description='Stanica', ordering='line_station__station__name')
+    def get_station(self, obj):
+        return obj.line_station.station.name
+    
+    @admin.display(description='Smjer', ordering='line_station__direction')
+    def get_direction(self, obj):
+        return obj.line_station.get_direction_display()
 
-    # double underscore operator needed - schedule has station FK, station has line FK
-    list_filter = ['day_type', 'station__line']
-
-    ordering = ['station', 'day_type', 'arrival_time']
 
 admin.site.register(Line, LineAdmin)
 admin.site.register(Station, StationAdmin)
+admin.site.register(LineStation, LineStationAdmin)
 admin.site.register(Schedule, ScheduleAdmin)
