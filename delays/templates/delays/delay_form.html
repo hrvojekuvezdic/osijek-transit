@@ -1,0 +1,32 @@
+{% extends 'base.html' %} {% block title %}Prijavi kašnjenje{% endblock %} {%
+block content %}
+<h1 class="mb-4">Prijavi kašnjenje</h1>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %} {% for field in form %}
+      <div class="mb-3">
+        <label for="{{ field.id_for_label }}" class="form-label"
+          >{{ field.label }}</label
+        >
+        {{ field }} {% if field.errors %}
+        <div class="text-danger small">{{ field.errors }}</div>
+        {% endif %} {% if field.help_text %}
+        <div class="form-text">{{ field.help_text }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      <div class="d-grid gap-2 d-md-flex">
+        <button type="submit" class="btn btn-success btn-lg">Prijavi</button>
+        <a
+          href="{% url 'delays:active-delays' %}"
+          class="btn btn-secondary btn-lg"
+          >Odustani</a
+        >
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

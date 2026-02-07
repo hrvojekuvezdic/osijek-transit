@@ -57,7 +57,12 @@ ROOT_URLCONF = 'osijek_transit.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+
+        # Since different apps will share the same base.html, base.html is put in root templates folder.
+        # This DIRS configuration will first look for templates in the root templates folder, and only 
+        # if it doesnt find it there will it search inside apps.
+        'DIRS': [BASE_DIR / 'templates'],
+
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [

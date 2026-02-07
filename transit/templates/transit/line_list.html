@@ -1,0 +1,21 @@
+{% extends 'base.html' %} {% block title %}Linije - Osijek Transit{% endblock %}
+{% block content %}
+<h1 class="mb-4">Sve linije</h1>
+
+{% if lines %}
+<div class="list-group">
+  {% for line in lines %}
+  <a
+    href="{% url 'transit:line-detail' line.pk %}"
+    class="list-group-item list-group-item-action"
+  >
+    <div class="d-flex w-100 justify-content-between">
+      <h5 class="mb-1">{{ line.line_number }} - {{ line.name }}</h5>
+      <small class="text-muted">{{ line.get_route_type_display }}</small>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">Nema dostupnih linija.</div>
+{% endif %} {% endblock %}

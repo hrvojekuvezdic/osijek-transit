@@ -1,0 +1,41 @@
+{% extends 'base.html' %} {% block title %}Aktivna kašnjenja{% endblock %} {%
+block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>Aktivna kašnjenja</h1>
+  {% if user.is_authenticated and user.role == 'DRIVER' %}
+  <a href="{% url 'delays:delay-create' %}" class="btn btn-primary">
+    ➕ Prijavi kašnjenje
+  </a>
+  {% endif %}
+</div>
+
+{% if delays %}
+<div class="row">
+  {% for delay in delays %}
+  <div class="col-md-6 mb-3">
+    <div class="card border-warning">
+      <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0">
+          {{ delay.line.line_number }} - {{ delay.line.name }}
+        </h5>
+      </div>
+      <div class="card-body">
+        <p class="card-text">
+          <strong>⏱️ Kašnjenje:</strong> {{ delay.delay_minutes }} minuta<br />
+          <strong>📋 Razlog:</strong> {{ delay.get_reason_display }}
+        </p>
+        {% if delay.description %}
+        <p class="card-text text-muted">{{ delay.description }}</p>
+        {% endif %}
+        <small class="text-muted">
+          Prijavio: {{ delay.reported_by.username }} | {{
+          delay.reported_at|date:"d.m.Y H:i" }}
+        </small>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-success" role="alert">✅ Nema aktivnih kašnjenja!</div>
+{% endif %} {% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %} {% block title %}{{ line.line_number }} - {{ line.name
+}}{% endblock %} {% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item">
+      <a href="{% url 'transit:line-list' %}">Linije</a>
+    </li>
+    <li class="breadcrumb-item active">{{ line.line_number }}</li>
+  </ol>
+</nav>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h1 class="card-title">{{ line.line_number }} - {{ line.name }}</h1>
+    <p class="card-text">
+      <span class="badge bg-primary">{{ line.get_route_type_display }}</span>
+    </p>
+  </div>
+</div>
+
+<h2 class="mb-3">Raspored vožnji</h2>
+{% if schedules %}
+<div class="table-responsive">
+  <table class="table table-striped table-hover">
+    <thead class="table-dark">
+      <tr>
+        <th>Stanica</th>
+        <th>Vrijeme polaska</th>
+        <th>Dan u tjednu</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for schedule in schedules %}
+      <tr>
+        <td>{{ schedule.station.name }}</td>
+        <td>{{ schedule.departure_time }}</td>
+        <td>{{ schedule.get_day_of_week_display }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-warning">Nema rasporeda za ovu liniju.</div>
+{% endif %} {% endblock %}
