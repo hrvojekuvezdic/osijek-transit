@@ -1,17 +1,17 @@
-{% extends 'base.html' %} {% block title %}{{ line.line_number }} - {{ line.name
-}}{% endblock %} {% block content %}
+{% extends 'base.html' %} {% block title %}{{ line.line_number }} - {{ line.name }}{% endblock %} 
+{% block content %}
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb">
     <li class="breadcrumb-item">
-      <a href="{% url 'transit:line-list' %}">Linije</a>
+      <a href="{% url 'transit:line_list' %}">Linije</a>
     </li>
-    <li class="breadcrumb-item active">{{ line.line_number }}</li>
+    <li class="breadcrumb-item active">{{ line.number }}</li>
   </ol>
 </nav>
 
 <div class="card mb-4">
   <div class="card-body">
-    <h1 class="card-title">{{ line.line_number }} - {{ line.name }}</h1>
+    <h1 class="card-title">{{ line.number }} - {{ line.name }}</h1>
     <p class="card-text">
       <span class="badge bg-primary">{{ line.get_route_type_display }}</span>
     </p>
