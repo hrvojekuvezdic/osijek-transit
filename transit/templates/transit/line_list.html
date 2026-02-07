@@ -27,18 +27,11 @@
 
         <hr>
 
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <span class="text-muted">📅 Vožnje:</span>
-          {% if line.schedule_set.exists %}
-          <strong class="text-success">{{ line.schedule_set.count }}</strong>
-          {% else %}
-          <span class="text-danger">Nema rasporeda</span>
-          {% endif %}
-        </div>
+
 
         <div class="d-flex justify-content-between align-items-center">
           <span class="text-muted">📍 Stanice:</span>
-          <strong>{{ line.station_set.count|default:"0" }}</strong>
+          <strong>{{ line.linestation_set.count|default:"0" }}</strong>
         </div>
 
         {% if line.delay_set.filter.exists %}

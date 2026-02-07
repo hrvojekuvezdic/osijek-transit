@@ -8,14 +8,15 @@ from transit.models import LineStation, Schedule
 from datetime import time, timedelta, datetime, date
 
 LINE_NUMBER = '1'
-DIRECTION = 'OUTBOUND'
-DAY_TYPE = 'WEEKDAY'
+DIRECTION = 'INBOUND'
+DAY_TYPE = 'SUNDAY'
 
 INTERVALS = [
-    (time(4, 55), time(6, 5), 10),
-    (time(6, 13), time(19, 33), 8),
-    (time(19, 45), time(21, 35), 10),
-    (time(21, 50), time(22, 35), 15),
+    (time(4, 55), time(5, 25), 15),
+    (time(5, 35), time(6, 5), 10),
+    (time(6, 13), time(12, 45), 8),
+    (time(13, 0), time(19, 0), 10),
+    (time(19, 15), time(23, 45), 15),
 ]
 
 line_stations = LineStation.objects.filter(
