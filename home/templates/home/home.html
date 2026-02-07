@@ -1,0 +1,120 @@
+{% extends 'base.html' %} {% block title %}Početna - Osijek Transit{% endblock
+%} {% block content %}
+<div class="bg-primary text-white p-5 rounded mb-4">
+  <h1 class="display-4">Osijek Transit</h1>
+  <p class="lead">Pratite gradski prijevoz u realnom vremenu</p>
+  <div class="row text-center mt-4">
+    <div class="col-md-4">
+      <h3>{{ total_lines }}</h3>
+      <p>Aktivnih linija</p>
+    </div>
+    <div class="col-md-4">
+      <h3>{{ total_stations }}</h3>
+      <p>Stanica</p>
+    </div>
+    <div class="col-md-4">
+      <h3
+        class="{% if active_delays_count > 0 %}text-warning{% else %}text-success{% endif %}"
+      >
+        {{ active_delays_count }}
+      </h3>
+      <p>Aktivnih kašnjenja</p>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-6 mb-3">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <h3 class="card-title">🚊 Linije</h3>
+        <p class="card-text">Pregledaj sve dostupne linije i rasporede</p>
+        <a href="{% url 'transit:line-list' %}" class="btn btn-primary"
+          >Sve linije</a
+        >
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 mb-3">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <h3 class="card-title">⚠️ Kašnjenja</h3>
+        <p class="card-text">Provjeri trenutna kašnjenja i izmjene</p>
+        <a href="{% url 'delays:active-delays' %}" class="btn btn-warning"
+          >Aktivna kašnjenja</a
+        >
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if recent_delays %}
+<div class="mb-4">
+  <h2 class="mb-3">Najnovija kašnjenja</h2>
+  <div class="row">
+    {% for delay in recent_delays %}
+    <div class="col-md-4 mb-3">
+      <div class="card border-warning">
+        <div class="card-body">
+          <h5 class="card-title">
+            {{ delay.line.line_number }} - {{ delay.line.name }}
+          </h5>
+          <p class="card-text">
+            <strong>⏱️ {{ delay.delay_minutes }} min</strong><br />
+            <small class="text-muted">{{ delay.get_reason_display }}</small>
+          </p>
+          <small class="text-muted"
+            >{{ delay.reported_at|timesince }} prije</small
+          >
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="text-center">
+    <a href="{% url 'delays:active-delays' %}" class="btn btn-outline-warning"
+      >Vidi sva kašnjenja →</a
+    >
+  </div>
+</div>
+{% endif %}
+
+<div class="mb-4">
+  <h2 class="mb-3">Popularni pravci</h2>
+  <div class="row">
+    {% for line in lines %}
+    <div class="col-md-4 col-lg-2 mb-3">
+      <a
+        href="{% url 'transit:line-detail' line.pk %}"
+        class="btn btn-outline-primary btn-lg w-100"
+      >
+        {{ line.line_number }}
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="text-center mt-3">
+    <a href="{% url 'transit:line-list' %}" class="btn btn-outline-primary"
+      >Sve linije →</a
+    >
+  </div>
+</div>
+
+{% if user.is_authenticated %}
+<div class="card bg-light">
+  <div class="card-body">
+    <h4>Dobrodošao, {{ user.username }}! 👋</h4>
+    <p class="mb-2">
+      Tip korisnika:
+      <span class="badge bg-secondary">{{ user.get_role_display }}</span>
+    </p>
+    {% if user.role == 'DRIVER' %}
+    <a href="{% url 'delays:delay-create' %}" class="btn btn-success"
+      >Prijavi kašnjenje</a
+    >
+    {% endif %} {% if user.is_staff %}
+    <a href="{% url 'admin:index' %}" class="btn btn-dark">Admin panel</a>
+    {% endif %}
+  </div>
+</div>
+{% endif %} {% endblock %}
