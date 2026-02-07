@@ -1,3 +1,7 @@
 from django.shortcuts import render
 
-# Create your views here.
+def line_list(request):
+    pass
+
+def line_detail(request, line_id):
+    pass

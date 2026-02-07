@@ -1,3 +1,7 @@
 from django.shortcuts import render
 
-# Create your views here.
+def delay_list(request):
+    pass
+
+def delay_create(request):
+    pass

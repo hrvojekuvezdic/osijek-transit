@@ -1,0 +1,9 @@
+from django.urls import path
+from . import views
+
+app_name = 'delays'
+
+urlpatterns = [
+    path('', views.delay_list, name='list'),
+    path('create/', views.delay_create, name='create'),
+]

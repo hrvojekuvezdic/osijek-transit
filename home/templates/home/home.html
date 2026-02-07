@@ -1,5 +1,5 @@
-{% extends 'base.html' %} {% block title %}Početna - Osijek Transit{% endblock
-%} {% block content %}
+{% extends 'base.html' %} {% block title %}Početna - Osijek Transit {% endblock %} 
+{% block content %}
 <div class="bg-primary text-white p-5 rounded mb-4">
   <h1 class="display-4">Osijek Transit</h1>
   <p class="lead">Pratite gradski prijevoz u realnom vremenu</p>
@@ -29,7 +29,7 @@
       <div class="card-body text-center">
         <h3 class="card-title">🚊 Linije</h3>
         <p class="card-text">Pregledaj sve dostupne linije i rasporede</p>
-        <a href="{% url 'transit:line-list' %}" class="btn btn-primary"
+        <a href="{% url 'transit:line_list' %}" class="btn btn-primary"
           >Sve linije</a
         >
       </div>
@@ -40,7 +40,7 @@
       <div class="card-body text-center">
         <h3 class="card-title">⚠️ Kašnjenja</h3>
         <p class="card-text">Provjeri trenutna kašnjenja i izmjene</p>
-        <a href="{% url 'delays:active-delays' %}" class="btn btn-warning"
+        <a href="{% url 'delays:list' %}" class="btn btn-warning"
           >Aktivna kašnjenja</a
         >
       </div>
@@ -61,7 +61,7 @@
           </h5>
           <p class="card-text">
             <strong>⏱️ {{ delay.delay_minutes }} min</strong><br />
-            <small class="text-muted">{{ delay.get_reason_display }}</small>
+            <small class="text-muted">{{ delay.get_delay_type_display }}</small>
           </p>
           <small class="text-muted"
             >{{ delay.reported_at|timesince }} prije</small
@@ -72,7 +72,7 @@
     {% endfor %}
   </div>
   <div class="text-center">
-    <a href="{% url 'delays:active-delays' %}" class="btn btn-outline-warning"
+    <a href="{% url 'delays:list' %}" class="btn btn-outline-warning"
       >Vidi sva kašnjenja →</a
     >
   </div>
@@ -85,7 +85,7 @@
     {% for line in lines %}
     <div class="col-md-4 col-lg-2 mb-3">
       <a
-        href="{% url 'transit:line-detail' line.pk %}"
+        href="{% url 'transit:line_detail' line.pk %}"
         class="btn btn-outline-primary btn-lg w-100"
       >
         {{ line.line_number }}
@@ -94,7 +94,7 @@
     {% endfor %}
   </div>
   <div class="text-center mt-3">
-    <a href="{% url 'transit:line-list' %}" class="btn btn-outline-primary"
+    <a href="{% url 'transit:line_list' %}" class="btn btn-outline-primary"
       >Sve linije →</a
     >
   </div>
@@ -109,7 +109,7 @@
       <span class="badge bg-secondary">{{ user.get_role_display }}</span>
     </p>
     {% if user.role == 'DRIVER' %}
-    <a href="{% url 'delays:delay-create' %}" class="btn btn-success"
+    <a href="{% url 'delays:create' %}" class="btn btn-success"
       >Prijavi kašnjenje</a
     >
     {% endif %} {% if user.is_staff %}
