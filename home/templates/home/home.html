@@ -2,7 +2,7 @@
 {% block content %}
 <div class="bg-primary text-white p-5 rounded mb-4">
   <h1 class="display-4">Osijek Transit</h1>
-  <p class="lead">Pratite gradski prijevoz u realnom vremenu</p>
+  <p class="lead">Pratite gradski prijevoz u realnom vremenu!</p>
   <div class="row text-center mt-4">
     <div class="col-md-4">
       <h3>{{ total_lines }}</h3>
@@ -57,7 +57,7 @@
       <div class="card border-warning">
         <div class="card-body">
           <h5 class="card-title">
-            {{ delay.line.line_number }} - {{ delay.line.name }}
+            [{{ delay.line.number }}] {{ delay.line.name }}
           </h5>
           <p class="card-text">
             <strong>⏱️ {{ delay.delay_minutes }} min</strong><br />
@@ -88,7 +88,7 @@
         href="{% url 'transit:line_detail' line.pk %}"
         class="btn btn-outline-primary btn-lg w-100"
       >
-        {{ line.line_number }}
+        [{{ line.number }}] {{ line.name }}
       </a>
     </div>
     {% endfor %}
@@ -104,15 +104,12 @@
 <div class="card bg-light">
   <div class="card-body">
     <h4>Dobrodošao, {{ user.username }}! 👋</h4>
-    <p class="mb-2">
-      Tip korisnika:
-      <span class="badge bg-secondary">{{ user.get_role_display }}</span>
-    </p>
+
     {% if user.role == 'DRIVER' %}
     <a href="{% url 'delays:create' %}" class="btn btn-success"
       >Prijavi kašnjenje</a
     >
-    {% endif %} {% if user.is_staff %}
+    {% endif %} {% if user.role == 'ADMIN' %}
     <a href="{% url 'admin:index' %}" class="btn btn-dark">Admin panel</a>
     {% endif %}
   </div>
