@@ -1,8 +1,12 @@
 {% if messages %}
 <div class="container mt-3">
     {% for message in messages %}
-    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
-        {{ message }}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% elif 'safe' in message.tags %}{{ message.tags|cut:'safe'|cut:' ' }}{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+        {% if 'safe' in message.tags %}
+            {{ message|safe }}
+        {% else %}
+            {{ message }}
+        {% endif %}
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
     {% endfor %}
