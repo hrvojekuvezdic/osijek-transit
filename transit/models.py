@@ -1,4 +1,5 @@
 from django.db import models
+from accounts.models import CustomUser
 
 class Line(models.Model):
     number = models.CharField(max_length=10, unique=True)
@@ -69,3 +70,39 @@ class Schedule(models.Model):
 
     def __str__(self):
         return f"{self.line_station.line.number} - {self.line_station.station.name} - {self.arrival_time} ({self.get_day_type_display()})"
+
+class FavoriteLine(models.Model):
+    user = models.ForeignKey(
+        CustomUser,
+        on_delete=models.CASCADE
+    )
+    line = models.ForeignKey(
+        Line,
+        on_delete=models.CASCADE
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ['user', 'line']
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.user.username} - {self.line.name}"
+
+class FavoriteStation(models.Model):
+    user = models.ForeignKey(
+        CustomUser,
+        on_delete=models.CASCADE
+    )
+    station = models.ForeignKey(
+        Station,
+        on_delete=models.CASCADE
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ['user', 'station']
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.user.username} - {self.station.name}"

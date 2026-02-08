@@ -11,39 +11,54 @@
 <div class="row">
   {% for line in lines %}
   <div class="col-md-6 col-lg-4 mb-3">
-    <div class="card h-100 shadow-sm">
+    <div class="card h-100 shadow-sm border-0">
       <div class="card-body">
-        <div class="d-flex align-items-center mb-3">
-          <span class="badge bg-primary me-3" style="font-size: 1.5rem; padding: 0.75rem 1rem;">
-            {{ line.number }}
-          </span>
-          <div>
-            <h5 class="card-title mb-1">{{ line.name }}</h5>
-            <small class="text-muted">
-              {{ line.get_route_type_display }}
-            </small>
+        <div class="d-flex align-items-start justify-content-between mb-3">
+          <div class="d-flex align-items-center flex-grow-1">
+            <span class="badge bg-primary me-3" style="font-size: 1.5rem; padding: 0.75rem 1rem;">
+              {{ line.number }}
+            </span>
+            <div>
+              <h5 class="card-title mb-1">{{ line.name }}</h5>
+              <small class="text-muted">
+                {{ line.get_route_type_display }}
+              </small>
+            </div>
           </div>
+
+          {% if user.is_authenticated %}
+          <form method="post" action="{% url 'transit:toggle_line_favorite' line.pk %}" class="ms-2">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-link p-0 text-decoration-none" style="font-size: 1.5rem;">
+              {% if line.pk in favorite_line_ids %}
+                <span style="color: #dc3545;">♥</span>
+              {% else %}
+                <span style="color: #dee2e6;">♡</span>
+              {% endif %}
+            </button>
+          </form>
+          {% endif %}
         </div>
 
         <hr>
 
-
-
-        <div class="d-flex justify-content-between align-items-center">
-          <span class="text-muted">Stanice:</span>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted">
+            <i class="bi bi-geo-alt"></i> Stanice:
+          </span>
           <strong>{{ line.linestation_set.count|default:"0" }}</strong>
         </div>
 
         {% if line.delay_set.filter.exists and line.has_active_delays %}
         <div class="alert alert-warning mt-3 mb-0 py-2 px-3">
-          <small><strong>Aktivnih kašnjenja: {{ line.get_active_delays.count }} </strong></small>
+          <small><strong>Aktivnih kašnjenja: {{ line.get_active_delays.count }}</strong></small>
         </div>
         {% endif %}
 
       </div>
-      <div class="card-footer bg-transparent">
-        <a href="{% url 'transit:line_detail' line.pk %}" class="btn btn-outline-primary w-100">
-          Vidi raspored
+      <div class="card-footer bg-transparent border-0 pt-0">
+        <a href="{% url 'transit:line_detail' line.pk %}" class="btn btn-primary w-100">
+          Vidi raspored →
         </a>
       </div>
     </div>

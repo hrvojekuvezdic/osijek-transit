@@ -13,8 +13,8 @@
 
 <div class="card mb-4">
   <div class="card-body">
-    <div class="d-flex justify-content-between align-items-center">
-      <div>
+    <div class="d-flex justify-content-between align-items-start">
+      <div class="flex-grow-1">
         <h1 class="card-title mb-2">
           <span class="badge bg-primary" style="background-color: {{ line.color }} !important;">
             {{ line.number }}
@@ -24,13 +24,28 @@
         <span class="badge bg-secondary">{{ line.get_route_type_display }}</span>
       </div>
 
-      <div class="btn-group" role="group">
-        <a href="?direction=OUTBOUND" class="btn btn-sm {% if direction == 'OUTBOUND' %}btn-primary{% else %}btn-outline-primary{% endif %}">
-          Polazak
-        </a>
-        <a href="?direction=INBOUND" class="btn btn-sm {% if direction == 'INBOUND' %}btn-primary{% else %}btn-outline-primary{% endif %}">
-          Dolazak
-        </a>
+      <div class="d-flex align-items-center gap-3">
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'transit:toggle_line_favorite' line.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-link p-0 text-decoration-none" style="font-size: 2rem;">
+            {% if is_favorite %}
+              <span style="color: #dc3545;">♥</span>
+            {% else %}
+              <span style="color: #dee2e6;">♡</span>
+            {% endif %}
+          </button>
+        </form>
+        {% endif %}
+
+        <div class="btn-group" role="group">
+          <a href="?direction=OUTBOUND" class="btn btn-sm {% if direction == 'OUTBOUND' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            Polazak
+          </a>
+          <a href="?direction=INBOUND" class="btn btn-sm {% if direction == 'INBOUND' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            Dolazak
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -72,12 +87,28 @@
   <div class="col-md-6 col-lg-4 mb-3">
     <div class="card h-100 shadow-sm">
       <div class="card-body">
-        <h5 class="card-title">
-          <span class="badge bg-light text-dark me-2">{{ data.line_station.order }}</span>
-          <a href="{% url 'transit:station_detail' data.station.id %}" class="text-decoration-none">
-            {{ data.station.name }}
-          </a>
-        </h5>
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h5 class="card-title mb-0">
+            <span class="badge bg-light text-dark me-2">{{ data.line_station.order }}</span>
+            <a href="{% url 'transit:station_detail' data.station.id %}" class="text-decoration-none">
+              {{ data.station.name }}
+            </a>
+          </h5>
+
+          {% if user.is_authenticated %}
+          <form method="post" action="{% url 'transit:toggle_station_favorite' data.station.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-link p-0 text-decoration-none" style="font-size: 1.25rem;">
+              {% if data.station.id in favorite_station_ids %}
+                <span style="color: #dc3545;">♥</span>
+              {% else %}
+                <span style="color: #dee2e6;">♡</span>
+              {% endif %}
+            </button>
+          </form>
+          {% endif %}
+        </div>
+
         <p class="text-muted small mb-3">{{ data.station.address }}</p>
 
         <hr>

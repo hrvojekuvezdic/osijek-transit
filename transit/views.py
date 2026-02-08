@@ -1,8 +1,10 @@
-from django.shortcuts import render, get_object_or_404
-from .models import Line, LineStation, Schedule, Station
+from django.shortcuts import render, get_object_or_404, redirect, reverse
+from .models import Line, LineStation, Schedule, Station, FavoriteLine, FavoriteStation
 from delays.models import Delay
 from django.utils import timezone
 from datetime import datetime, timedelta, date
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 
 
 def apply_delay(schedule_time, line, current_date=None):
@@ -31,8 +33,16 @@ def apply_delay(schedule_time, line, current_date=None):
 
 def line_list(request):
     lines = Line.objects.all()
+
+    favorite_line_ids = []
+    if request.user.is_authenticated:
+        favorite_line_ids = FavoriteLine.objects.filter(
+            user=request.user
+        ).values_list('line_id', flat=True)
+
     context = {
         'lines': lines,
+        'favorite_line_ids': list(favorite_line_ids),
     }
     return render(request, 'transit/line_list.html', context)
 
@@ -92,12 +102,24 @@ def line_detail(request, line_id):
             'next_arrivals': next_schedules,
         })
 
+    is_favorite = False
+    if request.user.is_authenticated:
+        is_favorite = FavoriteLine.objects.filter(user=request.user, line=line).exists()
+
+    favorite_station_ids = []
+    if request.user.is_authenticated:
+        favorite_station_ids = FavoriteStation.objects.filter(
+            user=request.user
+        ).values_list('station_id', flat=True)
+
     context = {
         'line': line,
         'stations_data': stations_data,
         'direction': direction,
         'current_time': current_time,
         'active_delay': active_delay,
+        'is_favorite': is_favorite,
+        'favorite_station_ids': list(favorite_station_ids),
     }
 
     return render(request, 'transit/line_detail.html', context)
@@ -188,11 +210,59 @@ def station_detail(request, station_id):
 
     lines_data = list(lines_dict.values())
 
+    is_favorite = False
+    if request.user.is_authenticated:
+        is_favorite = FavoriteStation.objects.filter(
+            user=request.user,
+            station=station
+        ).exists()
+
     context = {
         'station': station,
         'lines_data': lines_data,
         'current_time': current_time,
         'day_type': day_type,
+        'is_favorite': is_favorite,
     }
 
     return render(request, 'transit/station_detail.html', context)
+
+@login_required
+def toggle_line_favorite(request, line_id):
+    line = get_object_or_404(Line, pk=line_id)
+
+    if request.method == "POST":
+        favorite = FavoriteLine.objects.filter(user=request.user, line=line).first()
+
+        if favorite:
+            favorite.delete()
+            messages.info(request, "Linija uklonjena iz favorita.")
+        else:
+            FavoriteLine.objects.create(
+                user=request.user,
+                line=line
+            )
+            messages.success(request, "Linija dodana u favorite!")
+
+    # since it is possible to favorite on both line list and line detail page,
+    # this way it can be decided dynamically where to redirect back to
+    return redirect(request.META.get('HTTP_REFERER', reverse('transit:line_list')))
+
+@login_required
+def toggle_station_favorite(request, station_id):
+    station = get_object_or_404(Station, pk=station_id)
+
+    if request.method == "POST":
+        favorite = FavoriteStation.objects.filter(user=request.user, station=station).first()
+
+        if favorite:
+            favorite.delete()
+            messages.info(request, f"Stanica {station.name} uklonjena iz favorita.")
+        else:
+            FavoriteStation.objects.create(
+                user=request.user,
+                station=station
+            )
+            messages.success(request, f"Stanica {station.name} dodana u favorite!")
+
+    return redirect(request.META.get('HTTP_REFERER', reverse('transit:line_list')))

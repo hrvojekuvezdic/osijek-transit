@@ -13,10 +13,27 @@
 
 <div class="card mb-4">
   <div class="card-body">
-    <h1 class="card-title">
-      {{ station.name }}
-    </h1>
-    <p class="text-muted mb-0">{{ station.address }}</p>
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <h1 class="card-title mb-2">
+          {{ station.name }}
+        </h1>
+        <p class="text-muted mb-0">{{ station.address }}</p>
+      </div>
+
+      {% if user.is_authenticated %}
+      <form method="post" action="{% url 'transit:toggle_station_favorite' station.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-link p-0 text-decoration-none" style="font-size: 2rem;">
+          {% if is_favorite %}
+            <span style="color: #dc3545;">♥</span>
+          {% else %}
+            <span style="color: #dee2e6;">♡</span>
+          {% endif %}
+        </button>
+      </form>
+      {% endif %}
+    </div>
   </div>
 </div>
 

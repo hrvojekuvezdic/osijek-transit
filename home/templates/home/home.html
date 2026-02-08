@@ -23,26 +23,35 @@
   </div>
 </div>
 
-<div class="row mb-4">
-  <div class="col-md-6 mb-3">
-    <div class="card h-100">
-      <div class="card-body text-center">
-        <h3 class="card-title">Linije</h3>
-        <p class="card-text">Pregledaj sve dostupne linije i rasporede</p>
-        <a href="{% url 'transit:line_list' %}" class="btn btn-primary">Sve linije</a>
-      </div>
+{% if user.is_authenticated and favorite_lines %}
+<div class="mb-4">
+  <h2 class="mb-3">Linije favoriti:</h2>
+  <div class="row">
+    {% for line in favorite_lines %}
+    <div class="col-md-4 col-lg-2 mb-3">
+      <a href="{% url 'transit:line_detail' line.pk %}" class="btn btn-outline-primary btn-lg w-100">
+        [{{ line.number }}] {{ line.name }}
+      </a>
     </div>
-  </div>
-  <div class="col-md-6 mb-3">
-    <div class="card h-100">
-      <div class="card-body text-center">
-        <h3 class="card-title">Kašnjenja</h3>
-        <p class="card-text">Provjeri trenutna kašnjenja i izmjene</p>
-        <a href="{% url 'delays:list' %}" class="btn btn-warning">Aktivna kašnjenja</a>
-      </div>
-    </div>
+    {% endfor %}
   </div>
 </div>
+{% endif %}
+
+{% if user.is_authenticated and favorite_stations %}
+<div class="mb-4">
+  <h2 class="mb-3">Stanice favoriti:</h2>
+  <div class="row">
+    {% for station in favorite_stations %}
+    <div class="col-md-4 col-lg-2 mb-3">
+      <a href="{% url 'transit:station_detail' station.pk %}" class="btn btn-outline-primary btn-lg w-100">
+        {{ station.name }} - {{ station.address }}
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
 
 {% if recent_delays %}
 <div class="mb-4">
@@ -69,36 +78,25 @@
 </div>
 {% endif %}
 
-<div class="mb-4">
-  <h2 class="mb-3">Popularni pravci</h2>
-  <div class="row">
-    {% for line in lines %}
-    <div class="col-md-4 col-lg-2 mb-3">
-      <a href="{% url 'transit:line_detail' line.pk %}" class="btn btn-outline-primary btn-lg w-100">
-        [{{ line.number }}] {{ line.name }}
-      </a>
+<div class="row mb-4">
+  <div class="col-md-6 mb-3">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <h3 class="card-title">Linije</h3>
+        <p class="card-text">Pregledaj sve dostupne linije i rasporede</p>
+        <a href="{% url 'transit:line_list' %}" class="btn btn-primary">Sve linije</a>
+      </div>
     </div>
-    {% endfor %}
   </div>
-  <div class="text-center mt-3">
-    <a href="{% url 'transit:line_list' %}" class="btn btn-outline-primary">Sve linije →</a>
-  </div>
-</div>
-
-{% if user.is_authenticated %}
-<div class="card bg-light">
-  <div class="card-body">
-    <h4>Dobrodošao, {{ user.username }}!</h4>
-
-    {% if user.role == 'DRIVER' %}
-    <a href="{% url 'delays:create' %}" class="btn btn-success">Prijavi kašnjenje</a>
-    {% endif %}
-    
-    {% if user.role == 'ADMIN' %}
-    <a href="{% url 'admin:index' %}" class="btn btn-dark">Admin panel</a>
-    {% endif %}
+  <div class="col-md-6 mb-3">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <h3 class="card-title">Kašnjenja</h3>
+        <p class="card-text">Provjeri trenutna kašnjenja i izmjene</p>
+        <a href="{% url 'delays:list' %}" class="btn btn-warning">Aktivna kašnjenja</a>
+      </div>
+    </div>
   </div>
 </div>
-{% endif %}
 
 {% endblock %}
