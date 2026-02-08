@@ -6,6 +6,14 @@ class Line(models.Model):
     color = models.CharField(max_length=7, default='#000000')
     is_active = models.BooleanField(default=True)
 
+    @property
+    def has_active_delays(self):
+        return self.delay_set.filter(resolved=False).exists()
+
+    @property
+    def get_active_delays(self):
+        return self.delay_set.filter(resolved=False).order_by('-delay_minutes')
+
     class Meta:
         ordering = ['number']
 

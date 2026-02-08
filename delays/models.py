@@ -24,10 +24,23 @@ class Delay(models.Model):
     reported_at = models.DateTimeField(auto_now_add=True)
     resolved = models.BooleanField(default=False)
     resolved_at = models.DateTimeField(null=True, blank=True)
+    estimated_resolution_time = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         # - means descending (newest reports first)
         ordering = ['-reported_at']
+
+    def is_active_at(self, check_time):
+        if self.resolved:
+            return False
+
+        if check_time < self.reported_at:
+            return False
+
+        if self.estimated_resolution_time and check_time > self.estimated_resolution_time:
+            return False
+
+        return True
 
     def __str__(self):
         return f"{self.line.number} - {self.delay_minutes} min ({self.reported_at.strftime('%H:%M')})"

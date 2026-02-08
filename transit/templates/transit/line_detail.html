@@ -36,6 +36,31 @@
   </div>
 </div>
 
+{% if active_delay %}
+<div class="alert alert-{% if active_delay.delay_type == 'MINOR' %}warning{% else %}danger{% endif %} mb-4">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h5 class="alert-heading">
+        {{ active_delay.get_delay_type_display }}
+      </h5>
+      <p class="mb-1">
+        <strong>{{ active_delay.delay_minutes }} minuta</strong> kašnjenja
+      </p>
+      <p class="mb-1 small">{{ active_delay.description }}</p>
+      <p class="mb-0 small text-muted">
+        Prijavljeno: {{ active_delay.reported_at|date:"d.m.Y H:i" }}
+        {% if active_delay.reported_by %}
+        · Prijavio: {{ active_delay.reported_by.get_full_name|default:active_delay.reported_by.username }}
+        {% endif %}
+        {% if active_delay.estimated_resolution_time %}
+        <br>Procijenjeni otklon: {{ active_delay.estimated_resolution_time|date:"d.m.Y H:i" }}
+        {% endif %}
+      </p>
+    </div>
+  </div>
+</div>
+{% endif %}
+
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h2 class="mb-0">Sljedeći dolasci</h2>
   <small class="text-muted">Trenutno vrijeme: {{ current_time|time:"H:i" }}</small>
@@ -48,24 +73,36 @@
     <div class="card h-100 shadow-sm">
       <div class="card-body">
         <h5 class="card-title">
-      <span class="badge bg-light text-dark me-2">{{ data.line_station.order }}</span>
-      <a href="{% url 'transit:station_detail' data.station.id %}" class="text-decoration-none">
-        {{ data.station.name }}
-      </a>
-    </h5>
-    <p class="text-muted small mb-3">{{ data.station.address }}</p>
+          <span class="badge bg-light text-dark me-2">{{ data.line_station.order }}</span>
+          <a href="{% url 'transit:station_detail' data.station.id %}" class="text-decoration-none">
+            {{ data.station.name }}
+          </a>
+        </h5>
+        <p class="text-muted small mb-3">{{ data.station.address }}</p>
 
         <hr>
 
         {% if data.next_arrivals %}
         <h6 class="text-muted small mb-2">Sljedeći dolasci:</h6>
         <div class="d-flex flex-column gap-2">
-          {% for schedule in data.next_arrivals %}
+          {% for arrival in data.next_arrivals %}
           <div class="d-flex justify-content-between align-items-center">
-            <span class="badge bg-success fs-6" style="min-width: 70px;">
-              {{ schedule.arrival_time|time:"H:i" }}
-            </span>
-            <small class="text-muted">{{ schedule.get_day_type_display }}</small>
+            {% if arrival.delay_minutes > 0 %}
+              <div class="d-flex flex-column">
+                <span class="badge bg-warning text-dark fs-6" style="min-width: 70px;">
+                  {{ arrival.arrival_time|time:"H:i" }}
+                </span>
+                <small class="text-muted text-decoration-line-through" style="font-size: 0.7rem;">
+                  {{ arrival.original_time|time:"H:i" }}
+                </small>
+              </div>
+              <small class="text-danger">+{{ arrival.delay_minutes }}min</small>
+            {% else %}
+              <span class="badge bg-success fs-6" style="min-width: 70px;">
+                {{ arrival.arrival_time|time:"H:i" }}
+              </span>
+              <small class="text-muted">Na vrijeme</small>
+            {% endif %}
           </div>
           {% endfor %}
         </div>

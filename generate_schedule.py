@@ -1,7 +1,7 @@
 import os
 import django
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'osijek_transit.settings')  # ← promijeni
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'osijek_transit.settings')
 django.setup()
 
 from transit.models import LineStation, Schedule
