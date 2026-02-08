@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Prijava{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center mt-5">
+  <div class="col-md-5">
+    <div class="card shadow">
+      <div class="card-body p-5">
+        <h2 class="text-center mb-4">Prijava</h2>
+        
+        <form method="post" novalidate>
+          {% csrf_token %}
+          
+          {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            {{ form.non_field_errors }}
+          </div>
+          {% endif %}
+          
+          <div class="mb-3">
+            <label for="{{ form.username.id_for_label }}" class="form-label">Korisničko ime</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+            <div class="text-danger small mt-1">
+              {{ form.username.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+          
+          <div class="mb-4">
+            <label for="{{ form.password.id_for_label }}" class="form-label">Lozinka</label>
+            {{ form.password }}
+            {% if form.password.errors %}
+            <div class="text-danger small mt-1">
+              {{ form.password.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+          
+          <button type="submit" class="btn btn-primary w-100 mb-3">
+            Prijavi se
+          </button>
+          
+          <p class="text-center mb-0">
+            Nemate račun? 
+            <a href="{% url 'accounts:register' %}">Registrirajte se</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

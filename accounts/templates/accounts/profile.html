@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Profil - {{ user.username }}{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center mt-5">
+  <div class="col-md-8">
+    <div class="card shadow">
+      <div class="card-body p-5">
+        <h2 class="mb-4">Profil korisnika</h2>
+        
+        <div class="row mb-3">
+          <div class="col-md-4 fw-bold">Korisničko ime:</div>
+          <div class="col-md-8">{{ user.username }}</div>
+        </div>
+        
+        <div class="row mb-3">
+          <div class="col-md-4 fw-bold">Email:</div>
+          <div class="col-md-8">{{ user.email }}</div>
+        </div>
+        
+        <div class="row mb-3">
+          <div class="col-md-4 fw-bold">Ime i prezime:</div>
+          <div class="col-md-8">{{ user.get_full_name|default:"Nije postavljeno" }}</div>
+        </div>
+        
+        <div class="row mb-3">
+          <div class="col-md-4 fw-bold">Uloga:</div>
+          <div class="col-md-8">
+            {% if user.role == 'DRIVER' %}
+            <span class="badge bg-warning text-dark">{{ user.get_role_display }}</span>
+            {% elif user.role == 'ADMIN' %}
+            <span class="badge bg-danger">{{ user.get_role_display }}</span>
+            {% else %}
+            <span class="badge bg-primary">{{ user.get_role_display }}</span>
+            {% endif %}
+          </div>
+        </div>
+        
+        <div class="row mb-3">
+          <div class="col-md-4 fw-bold">Član od:</div>
+          <div class="col-md-8">{{ user.date_joined|date:"d.m.Y H:i" }}</div>
+        </div>
+        
+        {% if user.role == 'DRIVER' %}
+        <hr>
+        <div class="alert alert-info">
+          <h5 class="alert-heading">Pristup vozaču</h5>
+          <p class="mb-0">Kao vozač imate mogućnost prijavljivanja kašnjenja.</p>
+        </div>
+        {% endif %}
+        
+        <hr>
+        
+        <div class="d-flex gap-2">
+          <a href="{% url 'transit:line_list' %}" class="btn btn-secondary">
+            ← Nazad na linije
+          </a>
+          <a href="{% url 'accounts:logout' %}" class="btn btn-danger ms-auto">
+            Odjavi se
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

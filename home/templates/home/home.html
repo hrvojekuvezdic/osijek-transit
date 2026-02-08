@@ -1,4 +1,6 @@
-{% extends 'base.html' %} {% block title %}Početna - Osijek Transit {% endblock %} 
+{% extends 'base.html' %}
+{% block title %}Početna - Osijek Transit{% endblock %}
+
 {% block content %}
 <div class="bg-primary text-white p-5 rounded mb-4">
   <h1 class="display-4">Osijek Transit</h1>
@@ -13,9 +15,7 @@
       <p>Stanica</p>
     </div>
     <div class="col-md-4">
-      <h3
-        class="{% if active_delays_count > 0 %}text-warning{% else %}text-success{% endif %}"
-      >
+      <h3 class="{% if active_delays_count > 0 %}text-warning{% else %}text-success{% endif %}">
         {{ active_delays_count }}
       </h3>
       <p>Aktivnih kašnjenja</p>
@@ -27,22 +27,18 @@
   <div class="col-md-6 mb-3">
     <div class="card h-100">
       <div class="card-body text-center">
-        <h3 class="card-title">🚊 Linije</h3>
+        <h3 class="card-title">Linije</h3>
         <p class="card-text">Pregledaj sve dostupne linije i rasporede</p>
-        <a href="{% url 'transit:line_list' %}" class="btn btn-primary"
-          >Sve linije</a
-        >
+        <a href="{% url 'transit:line_list' %}" class="btn btn-primary">Sve linije</a>
       </div>
     </div>
   </div>
   <div class="col-md-6 mb-3">
     <div class="card h-100">
       <div class="card-body text-center">
-        <h3 class="card-title">⚠️ Kašnjenja</h3>
+        <h3 class="card-title">Kašnjenja</h3>
         <p class="card-text">Provjeri trenutna kašnjenja i izmjene</p>
-        <a href="{% url 'delays:list' %}" class="btn btn-warning"
-          >Aktivna kašnjenja</a
-        >
+        <a href="{% url 'delays:list' %}" class="btn btn-warning">Aktivna kašnjenja</a>
       </div>
     </div>
   </div>
@@ -56,25 +52,19 @@
     <div class="col-md-4 mb-3">
       <div class="card border-warning">
         <div class="card-body">
-          <h5 class="card-title">
-            [{{ delay.line.number }}] {{ delay.line.name }}
-          </h5>
+          <h5 class="card-title">[{{ delay.line.number }}] {{ delay.line.name }}</h5>
           <p class="card-text">
-            <strong>⏱️ {{ delay.delay_minutes }} min</strong><br />
+            <strong>{{ delay.delay_minutes }} min</strong><br />
             <small class="text-muted">{{ delay.get_delay_type_display }}</small>
           </p>
-          <small class="text-muted"
-            >{{ delay.reported_at|timesince }} prije</small
-          >
+          <small class="text-muted">{{ delay.reported_at|timesince }} prije</small>
         </div>
       </div>
     </div>
     {% endfor %}
   </div>
   <div class="text-center">
-    <a href="{% url 'delays:list' %}" class="btn btn-outline-warning"
-      >Vidi sva kašnjenja →</a
-    >
+    <a href="{% url 'delays:list' %}" class="btn btn-outline-warning">Vidi sva kašnjenja →</a>
   </div>
 </div>
 {% endif %}
@@ -84,34 +74,31 @@
   <div class="row">
     {% for line in lines %}
     <div class="col-md-4 col-lg-2 mb-3">
-      <a
-        href="{% url 'transit:line_detail' line.pk %}"
-        class="btn btn-outline-primary btn-lg w-100"
-      >
+      <a href="{% url 'transit:line_detail' line.pk %}" class="btn btn-outline-primary btn-lg w-100">
         [{{ line.number }}] {{ line.name }}
       </a>
     </div>
     {% endfor %}
   </div>
   <div class="text-center mt-3">
-    <a href="{% url 'transit:line_list' %}" class="btn btn-outline-primary"
-      >Sve linije →</a
-    >
+    <a href="{% url 'transit:line_list' %}" class="btn btn-outline-primary">Sve linije →</a>
   </div>
 </div>
 
 {% if user.is_authenticated %}
 <div class="card bg-light">
   <div class="card-body">
-    <h4>Dobrodošao, {{ user.username }}! 👋</h4>
+    <h4>Dobrodošao, {{ user.username }}!</h4>
 
     {% if user.role == 'DRIVER' %}
-    <a href="{% url 'delays:create' %}" class="btn btn-success"
-      >Prijavi kašnjenje</a
-    >
-    {% endif %} {% if user.role == 'ADMIN' %}
+    <a href="{% url 'delays:create' %}" class="btn btn-success">Prijavi kašnjenje</a>
+    {% endif %}
+    
+    {% if user.role == 'ADMIN' %}
     <a href="{% url 'admin:index' %}" class="btn btn-dark">Admin panel</a>
     {% endif %}
   </div>
 </div>
-{% endif %} {% endblock %}
+{% endif %}
+
+{% endblock %}
