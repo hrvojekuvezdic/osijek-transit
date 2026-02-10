@@ -1,5 +1,5 @@
-{% extends 'base.html' %} {% block title %}Prijavi kašnjenje{% endblock %} {%
-block content %}
+{% extends 'base.html' %} {% block title %}Prijavi kašnjenje{% endblock %}
+{% block content %}
 <h1 class="mb-4">Prijavi kašnjenje</h1>
 
 <div class="card">
@@ -21,7 +21,7 @@ block content %}
       <div class="d-grid gap-2 d-md-flex">
         <button type="submit" class="btn btn-success btn-lg">Prijavi</button>
         <a
-          href="{% url 'delays:active-delays' %}"
+          href="{% url 'delays:list' %}"
           class="btn btn-secondary btn-lg"
           >Odustani</a
         >
