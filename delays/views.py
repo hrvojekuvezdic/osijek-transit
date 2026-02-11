@@ -15,7 +15,7 @@ def delay_list(request):
         'active_delays': active_delays,
         'resolved_delays': resolved_delays,
     }
-    return render(request, 'delays/delay_list.html', context)
+    return render(request, 'delays/list.html', context)
 
 @login_required
 def delay_create(request):
@@ -38,4 +38,7 @@ def delay_create(request):
     else:
         form = DelayForm()
 
-    return render(request, 'delays/delay_form.html', {'form': form})
+    return render(request, 'delays/form.html', {'form': form})
+
+def chat(request):
+    return render(request, 'delays/chat.html')

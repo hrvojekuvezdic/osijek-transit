@@ -6,4 +6,5 @@ app_name = 'delays'
 urlpatterns = [
     path('', views.delay_list, name='list'),
     path('create/', views.delay_create, name='create'),
+    path('chat/', views.chat, name='chat'),
 ]

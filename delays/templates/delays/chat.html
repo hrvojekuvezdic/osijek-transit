@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Chat - Osijek Transit{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'delays/chat.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="bg-primary text-white p-5 rounded mb-4">
+  {% if user.is_authenticated %}
+    <p class="lead">Dobrodošao {{ user.username }}!</p>
+    <span class="badge role-badge role-{{ user.role }} fs-6">
+      {{ user.get_role_display }}
+    </span>
+  {% else %}
+    <div class="alert alert-warning mt-3" role="alert">
+      <i class="bi bi-eye-fill me-2"></i>
+      Gledate chat kao gost. 
+      <a href="{% url 'accounts:login' %}" class="alert-link">Prijavite se</a> 
+      da biste mogli slati poruke.
+    </div>
+  {% endif %}
+</div>
+
+<div class="row">
+  <div class="col-lg-8 mx-auto">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+          <i class="bi bi-chat-square-text me-2"></i>Poruke
+        </h5>
+        <small>
+          <i class="bi bi-circle-fill text-success"></i> Uživo
+        </small>
+      </div>
+      <div class="card-body p-0">
+        <div id="messages"></div>
+      </div>
+    </div>
+
+    {% if user.is_authenticated %}
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form id="form">
+          <div class="input-group input-group-lg">
+            <input 
+              type="text" 
+              name="message" 
+              class="form-control" 
+              placeholder="Upiši poruku..." 
+              autocomplete="off" 
+              required
+            >
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-send-fill"></i> Pošalji
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="card shadow-sm border-secondary">
+      <div class="card-body text-center">
+        <i class="bi bi-lock-fill text-muted" style="font-size: 3rem;"></i>
+        <p class="mt-3 mb-3">Morate biti prijavljeni da biste slali poruke</p>
+        <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Prijavi se
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script id="chat-data" type="application/json">
+{
+  // to use Django Template syntax inside main JS block without syntax errors
+  "isAuthenticated": {% if user.is_authenticated %}true{% else %}false{% endif %},
+  "currentUserId": {% if user.is_authenticated %}{{ user.id }}{% else %}null{% endif %},
+  "currentUsername": "{{ user.username|default:'Gost' }}",
+  "wsUrl": "ws://{{ request.get_host }}/ws/socket-server/"
+}
+</script>
+
+<script type="text/javascript">
+  (function() {
+    const chatData = JSON.parse(document.getElementById('chat-data').textContent);
+    const isAuthenticated = chatData.isAuthenticated;
+    const currentUserId = chatData.currentUserId;
+    const currentUsername = chatData.currentUsername;
+    
+    let url = chatData.wsUrl;
+    const chatSocket = new WebSocket(url);
+    
+    chatSocket.onmessage = function(e) {
+      let data = JSON.parse(e.data);
+      console.log('Data: ', data);
+      
+      let messagesDiv = document.getElementById('messages');
+      
+      if (data.type === 'chat') {
+        let isMine = isAuthenticated && data.user_id === currentUserId;
+        let roleClass = `role-${data.role}`;
+        let timeString = formatTime(data.timestamp);
+        
+        messagesDiv.insertAdjacentHTML('beforeend', `
+          <div class="message ${isMine ? 'mine' : ''}">
+            <div class="message-header">
+              <span class="username">${escapeHtml(data.username)}</span>
+              <span class="role-badge ${roleClass}">${getRoleDisplay(data.role)}</span>
+              <span class="timestamp">${timeString}</span>
+            </div>
+            <p class="message-text">${escapeHtml(data.message)}</p>
+          </div>
+        `);
+      } 
+      else if (data.type === 'user_join') {
+        messagesDiv.insertAdjacentHTML('beforeend', `
+          <div class="system-message">
+            <i class="bi bi-person-plus-fill text-success"></i>
+            ${escapeHtml(data.username)} (${data.role}) se spojio na chat
+          </div>
+        `);
+      }
+      else if (data.type === 'user_leave') {
+        messagesDiv.insertAdjacentHTML('beforeend', `
+          <div class="system-message">
+            <i class="bi bi-person-dash-fill text-danger"></i>
+            ${escapeHtml(data.username)} je napustio chat
+          </div>
+        `);
+      }
+      else if (data.type === 'error') {
+        messagesDiv.insertAdjacentHTML('beforeend', `
+          <div class="error-message">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            ${escapeHtml(data.message)}
+          </div>
+        `);
+      }
+      
+      messagesDiv.scrollTo({
+        top: messagesDiv.scrollHeight,
+        behavior: 'smooth'
+      });
+    };
+    
+    chatSocket.onclose = function(e) {
+      console.error('Chat socket zatvoren neočekivano');
+      let messagesDiv = document.getElementById('messages');
+      messagesDiv.insertAdjacentHTML('beforeend', `
+        <div class="error-message">
+          <i class="bi bi-wifi-off me-2"></i>
+          Veza prekinuta. Osvježite stranicu.
+        </div>
+      `);
+    };
+    
+    if (isAuthenticated) {
+      let form = document.getElementById('form');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        let message = e.target.message.value.trim();
+        
+        if (message) {
+          chatSocket.send(JSON.stringify({
+            'message': message
+          }));
+          form.reset();
+        }
+      });
+    }
+    
+    function getRoleDisplay(role) {
+      const roles = {
+        'DRIVER': 'Vozač',
+        'ADMIN': 'Administrator',
+        'PASSENGER': 'Putnik'
+      };
+      return roles[role] || role;
+    }
+    
+    function formatTime(isoString) {
+      if (!isoString) return '';
+      const date = new Date(isoString);
+      return date.toLocaleTimeString('hr-HR', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
+    }
+    
+    function escapeHtml(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+  })();
+</script>
+
+{% endblock %}
