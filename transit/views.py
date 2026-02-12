@@ -8,7 +8,9 @@ from django.contrib import messages
 from django.http import JsonResponse
 from accounts.models import CustomUser
 from django.db.models import Q
-from .forms import InfoPanelForm, LineForm
+from .forms import InfoPanelForm, LineForm, StationForm, AddStationToLineForm, RegenerateScheduleForm
+from django.core.management import call_command
+from io import StringIO
 
 
 def apply_delay(schedule_time, line, current_date=None):
@@ -414,3 +416,208 @@ def line_delete(request, line_id):
         return redirect('transit:line_list')
 
     return redirect('transit:line_list')
+
+@login_required
+def add_station_to_line(request, line_id):
+    if request.user.role != CustomUser.UserRole.ADMIN:
+        messages.error(request, 'Nemate dozvolu za dodavanje stanica.')
+        return redirect('transit:line_detail', line_id=line_id)
+
+    line = get_object_or_404(Line, pk=line_id)
+
+    if request.method == 'POST':
+        form = AddStationToLineForm(request.POST)
+        if form.is_valid():
+            station = form.cleaned_data.get('existing_station')
+            direction = form.cleaned_data['direction']
+            new_order = form.cleaned_data['order']
+
+            if not station:
+                station = Station.objects.create(
+                    name=form.cleaned_data['name'],
+                    address=form.cleaned_data['address'],
+                    latitude=form.cleaned_data['latitude'],
+                    longitude=form.cleaned_data['longitude']
+                )
+
+            if LineStation.objects.filter(line=line, station=station, direction=direction).exists():
+                messages.warning(request, f'Stanica {station.name} već postoji na liniji {line.number} u smjeru {direction}. Potrebno je ponovno generirati rute')
+
+            existing_at_order = LineStation.objects.filter(
+                line=line,
+                direction=direction,
+                order=new_order
+            ).exists()
+
+            if existing_at_order:
+                stations_to_shift = LineStation.objects.filter(
+                    line=line,
+                    direction=direction,
+                    order__gte=new_order
+                ).order_by('-order')
+
+                for ls in stations_to_shift:
+                    ls.order += 1
+                    ls.save()
+
+            LineStation.objects.create(
+                line=line,
+                station=station,
+                direction=direction,
+                order=new_order
+            )
+
+            messages.success(request, f'Stanica {station.name} uspješno dodana na liniju {line.number} na poziciju {new_order}!')
+            return redirect('transit:line_detail', line_id=line.id)
+    else:
+        last_order_outbound = LineStation.objects.filter(
+            line=line, direction='OUTBOUND'
+        ).order_by('-order').first()
+        last_order_inbound = LineStation.objects.filter(
+            line=line, direction='INBOUND'
+        ).order_by('-order').first()
+
+        next_order = max(
+            last_order_outbound.order + 1 if last_order_outbound else 1,
+            last_order_inbound.order + 1 if last_order_inbound else 1
+        )
+
+        form = AddStationToLineForm(initial={'order': next_order})
+
+    context = {
+        'form': form,
+        'line': line,
+    }
+    return render(request, 'transit/add_station_to_line_form.html', context)
+
+@login_required
+def station_create(request):
+    if request.user.role != CustomUser.UserRole.ADMIN:
+        messages.error(request, 'Nemate dozvolu za kreiranje stanica.')
+        return redirect('transit:line_list')
+
+    if request.method == 'POST':
+        form = StationForm(request.POST)
+        if form.is_valid():
+            station = form.save()
+            messages.success(request, f'Stanica {station.name} uspješno kreirana!')
+            return redirect('transit:station_detail', station_id=station.id)
+    else:
+        form = StationForm()
+
+    return render(request, 'transit/station_form.html', {'form': form, 'action': 'create'})
+
+
+@login_required
+def station_edit(request, station_id):
+    if request.user.role != CustomUser.UserRole.ADMIN:
+        messages.error(request, 'Nemate dozvolu za uređivanje stanica.')
+        return redirect('transit:station_detail', station_id=station_id)
+
+    station = get_object_or_404(Station, pk=station_id)
+
+    if request.method == 'POST':
+        form = StationForm(request.POST, instance=station)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Stanica {station.name} uspješno ažurirana!')
+            return redirect('transit:station_detail', station_id=station.id)
+    else:
+        form = StationForm(instance=station)
+
+    return render(request, 'transit/station_form.html', {'form': form, 'action': 'edit', 'station': station})
+
+
+@login_required
+def station_delete(request, station_id):
+    if request.user.role != CustomUser.UserRole.ADMIN:
+        messages.error(request, 'Nemate dozvolu za brisanje stanica.')
+        return redirect('transit:station_detail', station_id=station_id)
+
+    station = get_object_or_404(Station, pk=station_id)
+
+    if request.method == 'POST':
+        station_name = station.name
+
+        line_stations_to_delete = LineStation.objects.filter(station=station)
+
+        affected_lines = []
+        for ls in line_stations_to_delete:
+            affected_lines.append({
+                'line': ls.line,
+                'direction': ls.direction,
+                'deleted_order': ls.order
+            })
+
+        station.delete()
+
+        for item in affected_lines:
+            stations_to_shift = LineStation.objects.filter(
+                line=item['line'],
+                direction=item['direction'],
+                order__gt=item['deleted_order']
+            ).order_by('order')
+
+            for ls in stations_to_shift:
+                ls.order -= 1
+                ls.save()
+
+        messages.success(request, f'Stanica {station_name} uspješno obrisana!')
+        messages.warning(request, f'Potrebno je regenerirati raspored za {len(affected_lines)} linija/smjerova.')
+
+        return redirect('transit:line_list')
+
+    return redirect('transit:station_detail', station_id=station_id)
+
+@login_required
+def regenerate_schedules(request, station_id):
+    if request.user.role != CustomUser.UserRole.ADMIN:
+        messages.error(request, 'Nemate dozvolu za regeneriranje rasporeda.')
+        return redirect('transit:station_detail', station_id=station_id)
+
+    station = get_object_or_404(Station, pk=station_id)
+
+    if request.method == 'POST':
+        form = RegenerateScheduleForm(request.POST, station=station)
+        if form.is_valid():
+            line = form.cleaned_data['line']
+            direction = form.cleaned_data['direction']
+            day_type = form.cleaned_data['day_type']
+
+            try:
+                deleted_count = Schedule.objects.filter(
+                    line_station__line=line,
+                    line_station__direction=direction,
+                    day_type=day_type
+                ).delete()[0]
+
+                out = StringIO()
+                call_command(
+                    'populate_schedules',
+                    line.number,
+                    direction,
+                    day_type,
+                    stdout=out
+                )
+
+                day_type_display = dict(Schedule.DAY_TYPE_CHOICES)[day_type]
+                direction_display = dict(LineStation.DIRECTION_CHOICES)[direction]
+
+                messages.success(
+                    request,
+                    f'Raspored regeneriran za liniju {line.number} ({direction_display}, {day_type_display})! '
+                    f'Obrisano {deleted_count} scheduleova.'
+                )
+
+                return redirect('transit:station_detail', station_id=station.id)
+
+            except Exception as e:
+                messages.error(request, f'Greška: {str(e)}')
+    else:
+        form = RegenerateScheduleForm(station=station)
+
+    context = {
+        'form': form,
+        'station': station,
+    }
+    return render(request, 'transit/regenerate_schedule_form.html', context)

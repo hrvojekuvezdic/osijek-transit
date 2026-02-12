@@ -5,16 +5,32 @@ from . import views
 app_name = 'transit'
 
 urlpatterns = [
+    # lines
     path('', views.line_list, name='line_list'),
     path('<int:line_id>/', views.line_detail, name='line_detail'),
     path('create/', views.line_create, name='line_create'),
     path('<int:line_id>/edit/', views.line_edit, name='line_edit'),
     path('<int:line_id>/delete/', views.line_delete, name='line_delete'),
+
+    # stations
     path('station/<int:station_id>/', views.station_detail, name='station_detail'),
+    path('station/create/', views.station_create, name='station_create'),
+    path('<int:line_id>/add-station/', views.add_station_to_line, name='add_station_to_line'),
+    path('station/<int:station_id>/edit/', views.station_edit, name='station_edit'),
+    path('station/<int:station_id>/delete/', views.station_delete, name='station_delete'),
+
+    # schedules
+    path('station/<int:station_id>/regenerate-schedules/', views.regenerate_schedules, name='regenerate_schedules'),
+
+    # favorites
     path('<int:line_id>/toggle-line-favorite/', views.toggle_line_favorite, name='toggle_line_favorite'),
     path('station/<int:station_id>/toggle-station-favorite/', views.toggle_station_favorite, name='toggle_station_favorite'),
+
+    # live tracking
     path('tracking/', views.tracking, name='tracking'),
     path('api/routes/<str:line_number>/', views.get_line_routes, name='api_line_routes'),
+
+    # info panel
     path('info/', views.info_panel, name='info_panel'),
     path('info/create/', views.info_create, name='info_create'),
     path('info/delete/<int:info_id>/', views.info_delete, name='info_delete'),

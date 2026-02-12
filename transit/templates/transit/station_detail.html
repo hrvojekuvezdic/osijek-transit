@@ -8,7 +8,9 @@
       <a href="{% url 'transit:line_list' %}">Linije</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="{% url 'transit:line_detail' lines_data.0.line.pk %}">{{ lines_data.0.line.number }}</a>
+      {% if lines_data %}
+        <a href="{% url 'transit:line_detail' lines_data.0.line.id %}">{{ lines_data.0.line.number }}</a>
+      {% endif %}
     </li>
     <li class="breadcrumb-item active">{{ station.name }}</li>
   </ol>
@@ -24,18 +26,35 @@
         <p class="text-muted mb-0">{{ station.address }}</p>
       </div>
 
-      {% if user.is_authenticated %}
-      <form method="post" action="{% url 'transit:toggle_station_favorite' station.id %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-link p-0 text-decoration-none" style="font-size: 2rem;">
-          {% if is_favorite %}
-            <span style="color: #dc3545;">♥</span>
-          {% else %}
-            <span style="color: #dee2e6;">♡</span>
-          {% endif %}
-        </button>
-      </form>
-      {% endif %}
+      <div class="d-flex gap-2 align-items-center">
+        {% if user.is_authenticated and user.role == 'ADMIN' %}
+        <div class="btn-group" role="group">
+          <a href="{% url 'transit:station_edit' station.id %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-pencil me-1"></i>Uredi
+          </a>
+          <form method="post" action="{% url 'transit:station_delete' station.id %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Sigurno želite obrisati ovu stanicu?')">
+              <i class="bi bi-trash me-1"></i>Obriši
+            </button>
+          </form>
+        </div>
+        {% endif %}
+
+
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'transit:toggle_station_favorite' station.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-link p-0 text-decoration-none" style="font-size: 2rem;">
+            {% if is_favorite %}
+              <span style="color: #dc3545;">♥</span>
+            {% else %}
+              <span style="color: #dee2e6;">♡</span>
+            {% endif %}
+          </button>
+        </form>
+        {% endif %}
+      </div>
     </div>
   </div>
 </div>
@@ -174,8 +193,16 @@
 
 <div class="card mt-4">
   <div class="card-header">
+  <div class="d-flex justify-content-between align-items-center">
     <h5 class="mb-0">Puni raspored</h5>
+    {% if user.is_authenticated and user.role == 'ADMIN' %}
+    <a href="{% url 'transit:regenerate_schedules' station.id %}" class="btn btn-sm btn-warning">
+      <i class="bi bi-arrow-clockwise me-1"></i>Regeneriraj raspored
+    </a>
+    {% endif %}
   </div>
+</div>
+
   <div class="card-body">
     {% for data in lines_data %}
     <div class="mb-4">
