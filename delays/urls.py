@@ -7,4 +7,5 @@ urlpatterns = [
     path('', views.delay_list, name='list'),
     path('create/', views.delay_create, name='create'),
     path('chat/', views.chat, name='chat'),
+    path('resolve/<int:delay_id>/', views.resolve, name='resolve'),
 ]

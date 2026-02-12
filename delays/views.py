@@ -1,9 +1,10 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from .models import Delay
 from .forms import DelayForm
 from django.contrib.auth.decorators import login_required
 from accounts.models import CustomUser
+from django.utils import timezone
 
 def delay_list(request):
     all_delays = Delay.objects.all().select_related('line', 'reported_by').order_by('-reported_at')
@@ -40,6 +41,7 @@ def delay_list(request):
     }
     return render(request, 'delays/list.html', context)
 
+
 @login_required
 def delay_create(request):
     if request.user.role not in [CustomUser.UserRole.DRIVER, CustomUser.UserRole.ADMIN]:
@@ -62,6 +64,29 @@ def delay_create(request):
         form = DelayForm()
 
     return render(request, 'delays/form.html', {'form': form})
+
+
+@login_required
+def resolve(request, delay_id):
+    delay = get_object_or_404(Delay, pk=delay_id)
+
+    is_admin = request.user.role == CustomUser.UserRole.ADMIN
+    is_reporter = delay.reported_by == request.user
+
+    if not (is_admin or is_reporter):
+        messages.error(request, 'Nemate dozvolu za otklanjanje ovog kašnjenja.')
+        return redirect('delays:list')
+
+    if request.method == 'POST':
+        delay.resolved = True
+        delay.resolved_at = timezone.now()
+        delay.save()
+
+        messages.success(request, f'Kašnjenje za liniju {delay.line.number} uspješno otklanjeno!')
+        return redirect('delays:list')
+
+    return redirect('delays:list')
+
 
 def chat(request):
     return render(request, 'delays/chat.html')

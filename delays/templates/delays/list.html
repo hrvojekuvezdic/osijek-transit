@@ -36,27 +36,39 @@
          aria-labelledby="active-heading-{{ group.line.number }}">
       <div class="accordion-body">
         {% for delay in group.delays %}
-        <div class="card mb-2">
-          <div class="card-body">
-            <p class="card-text mb-2">
-              <strong>Kašnjenje:</strong> {{ delay.delay_minutes }} minuta<br />
-              <strong>Tip:</strong> {{ delay.get_delay_type_display }}<br />
-              <strong>Razlog:</strong>
-              {% if delay.description %}
-                {{ delay.description }}
-              {% else %}
-                <em class="text-muted">Nije navedeno</em>
-              {% endif %}
-              {% if delay.estimated_resolution_time %}
-              <br><strong>Procijenjeni otklon:</strong> {{ delay.estimated_resolution_time|date:"d.m.Y H:i" }}
-              {% endif %}
-            </p>
-            <small class="text-muted">
-              Prijavio: {{ delay.reported_by.username }} |
-              {{ delay.reported_at|date:"d.m.Y H:i" }}
-            </small>
+          <div class="card mb-2">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1">
+                  <p class="card-text mb-2">
+                    <strong>Kašnjenje:</strong> {{ delay.delay_minutes }} minuta<br />
+                    <strong>Tip:</strong> {{ delay.get_delay_type_display }}<br />
+                    <strong>Razlog:</strong>
+                    {% if delay.description %}
+                      {{ delay.description }}
+                    {% else %}
+                      <em class="text-muted">Nije navedeno</em>
+                    {% endif %}
+                    {% if delay.estimated_resolution_time %}
+                    <br><strong>Procijenjeni otklon:</strong> {{ delay.estimated_resolution_time|date:"d.m.Y H:i" }}
+                    {% endif %}
+                  </p>
+                  <small class="text-muted">
+                    Prijavio: {{ delay.reported_by.username }} |
+                    {{ delay.reported_at|date:"d.m.Y H:i" }}
+                  </small>
+                </div>
+                {% if user.is_authenticated and user.role == 'ADMIN' or delay.reported_by == user %}
+                <form method="post" action="{% url 'delays:resolve' delay.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Jeste li sigurni da želite otkloniti ovo kašnjenje?')">
+                    <i class="bi bi-check-circle me-1"></i>Otkloni
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+            </div>
           </div>
-        </div>
         {% endfor %}
       </div>
     </div>
