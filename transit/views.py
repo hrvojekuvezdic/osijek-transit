@@ -64,10 +64,17 @@ def line_detail(request, line_id):
         day_type = 'SUNDAY'
 
     direction = request.GET.get('direction', 'OUTBOUND')
+    search_query = request.GET.get('search', '').strip()
+
     line_stations = LineStation.objects.filter(
         line=line,
         direction=direction
     ).select_related('station').order_by('order')
+
+    if search_query:
+        line_stations = line_stations.filter(
+            station__name__icontains=search_query
+        )
 
     active_delay = Delay.objects.filter(
         line=line,
@@ -122,6 +129,7 @@ def line_detail(request, line_id):
         'active_delay': active_delay,
         'is_favorite': is_favorite,
         'favorite_station_ids': list(favorite_station_ids),
+        'search_query': search_query,
     }
 
     return render(request, 'transit/line_detail.html', context)
