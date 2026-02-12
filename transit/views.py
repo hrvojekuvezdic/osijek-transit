@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 from accounts.models import CustomUser
 from django.db.models import Q
-from .forms import InfoPanelForm
+from .forms import InfoPanelForm, LineForm
 
 
 def apply_delay(schedule_time, line, current_date=None):
@@ -360,3 +360,57 @@ def info_delete(request, info_id):
         return redirect('transit:info_panel')
 
     return redirect('transit:info_panel')
+
+@login_required
+def line_create(request):
+    if request.user.role != CustomUser.UserRole.ADMIN:
+        messages.error(request, 'Nemate dozvolu za kreiranje linija.')
+        return redirect('transit:line_list')
+
+    if request.method == 'POST':
+        form = LineForm(request.POST)
+        if form.is_valid():
+            line = form.save()
+            messages.success(request, f'Linija {line.number} uspješno kreirana!')
+            return redirect('transit:line_list')
+    else:
+        form = LineForm()
+
+    return render(request, 'transit/line_form.html', {'form': form, 'action': 'create'})
+
+
+@login_required
+def line_edit(request, line_id):
+    if request.user.role != CustomUser.UserRole.ADMIN:
+        messages.error(request, 'Nemate dozvolu za uređivanje linija.')
+        return redirect('transit:line_list')
+
+    line = get_object_or_404(Line, pk=line_id)
+
+    if request.method == 'POST':
+        form = LineForm(request.POST, instance=line)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Linija {line.number} uspješno ažurirana!')
+            return redirect('transit:line_list')
+    else:
+        form = LineForm(instance=line)
+
+    return render(request, 'transit/line_form.html', {'form': form, 'action': 'edit', 'line': line})
+
+
+@login_required
+def line_delete(request, line_id):
+    if request.user.role != CustomUser.UserRole.ADMIN:
+        messages.error(request, 'Nemate dozvolu za brisanje linija.')
+        return redirect('transit:line_list')
+
+    line = get_object_or_404(Line, pk=line_id)
+
+    if request.method == 'POST':
+        line_number = line.number
+        line.delete()
+        messages.success(request, f'Linija {line_number} uspješno obrisana!')
+        return redirect('transit:line_list')
+
+    return redirect('transit:line_list')

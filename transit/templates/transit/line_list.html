@@ -4,7 +4,14 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
   <h1 class="mb-0">Sve linije</h1>
-  <span class="badge bg-secondary fs-6">{{ lines|length }} linija</span>
+  <div class="d-flex gap-2 align-items-center">
+    <span class="badge bg-secondary fs-6">{{ lines|length }} linija</span>
+    {% if user.is_authenticated and user.role == 'ADMIN' %}
+    <a href="{% url 'transit:line_create' %}" class="btn btn-primary">
+      <i class="bi bi-plus-circle me-2"></i>Nova linija
+    </a>
+    {% endif %}
+  </div>
 </div>
 
 {% if lines %}
@@ -15,13 +22,13 @@
       <div class="card-body">
         <div class="d-flex align-items-start justify-content-between mb-3">
           <div class="d-flex align-items-center flex-grow-1">
-            <span class="badge bg-primary me-3" style="font-size: 1.5rem; padding: 0.75rem 1rem;">
+            <span class="badge bg-primary me-3" style="background-color: {{ line.color }} !important; font-size: 1.5rem; padding: 0.75rem 1rem;">
               {{ line.number }}
             </span>
             <div>
               <h5 class="card-title mb-1">{{ line.name }}</h5>
               <small class="text-muted">
-                {{ line.get_route_type_display }}
+                {{ line.station_count }} stanica
               </small>
             </div>
           </div>
@@ -40,27 +47,32 @@
           {% endif %}
         </div>
 
-        <hr>
-
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <span class="text-muted">
-            <i class="bi bi-geo-alt"></i> Stanice:
-          </span>
-          <strong>{{ line.station_count }}</strong>
-        </div>
-
-        {% if line.delay_set.filter.exists and line.has_active_delays %}
-        <div class="alert alert-warning mt-3 mb-0 py-2 px-3">
+        {% if line.has_active_delays %}
+        <div class="alert alert-warning mt-3 mb-3 py-2 px-3">
           <small><strong>Aktivnih kašnjenja: {{ line.get_active_delays.count }}</strong></small>
         </div>
         {% endif %}
 
       </div>
       <div class="card-footer bg-transparent border-0 pt-0">
-        <a href="{% url 'transit:line_detail' line.pk %}" class="btn btn-primary w-100">
-          Vidi raspored →
-        </a>
-      </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'transit:line_detail' line.pk %}" class="btn btn-primary flex-grow-1">
+      Vidi raspored →
+    </a>
+    {% if user.is_authenticated and user.role == 'ADMIN' %}
+    <a href="{% url 'transit:line_edit' line.pk %}" class="btn btn-outline-secondary">
+      <i class="bi bi-pencil me-1"></i>Uredi
+    </a>
+    <form method="post" action="{% url 'transit:line_delete' line.pk %}" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Sigurno želite obrisati ovu liniju?')">
+        <i class="bi bi-trash me-1"></i>Obriši
+      </button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
     </div>
   </div>
   {% endfor %}

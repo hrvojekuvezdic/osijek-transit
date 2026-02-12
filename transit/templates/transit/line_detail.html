@@ -25,6 +25,20 @@
       </div>
 
       <div class="d-flex align-items-center gap-3">
+        {% if user.is_authenticated and user.role == 'ADMIN' %}
+        <div class="btn-group" role="group">
+          <a href="{% url 'transit:line_edit' line.pk %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-pencil me-1"></i>Uredi
+          </a>
+          <form method="post" action="{% url 'transit:line_delete' line.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Sigurno želite obrisati ovu liniju?')">
+              <i class="bi bi-trash me-1"></i>Obriši
+            </button>
+          </form>
+        </div>
+        {% endif %}
+
         {% if user.is_authenticated %}
         <form method="post" action="{% url 'transit:toggle_line_favorite' line.pk %}">
           {% csrf_token %}
@@ -85,11 +99,11 @@
   <div class="card-body">
     <form method="get" class="row g-2">
       <div class="col-md-8">
-        <input 
-          type="text" 
-          name="search" 
-          class="form-control" 
-          placeholder="Pretraži stanice..." 
+        <input
+          type="text"
+          name="search"
+          class="form-control"
+          placeholder="Pretraži stanice..."
           value="{{ search_query }}"
         >
       </div>
