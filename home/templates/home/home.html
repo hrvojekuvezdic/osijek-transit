@@ -35,30 +35,105 @@
 </div>
 {% endif %}
 
-{% if user.is_authenticated and favorite_lines %}
+{% if user.is_authenticated and favorite_stations %}
 <div class="mb-4">
-  <h2 class="mb-3">Linije favoriti:</h2>
+  <h2 class="mb-3">Stanice favoriti:</h2>
   <div class="row">
-    {% for line in favorite_lines %}
-    <div class="col-md-4 col-lg-2 mb-3">
-      <a href="{% url 'transit:line_detail' line.pk %}" class="btn btn-outline-primary btn-lg w-100">
-        [{{ line.number }}] {{ line.name }}
-      </a>
+    {% for station_data in favorite_stations %}
+    <div class="col-md-6 mb-3">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <a href="{% url 'transit:station_detail' station_data.station.pk %}" class="text-decoration-none">
+              {{ station_data.station.name }}
+            </a>
+          </h5>
+          <small class="text-muted">{{ station_data.station.address }}</small>
+        </div>
+        <div class="card-body">
+          {% for line_data in station_data.lines %}
+          <div class="mb-3">
+            <h6>
+              <span class="badge bg-primary" style="background-color: {{ line_data.line.color }} !important;">
+                {{ line_data.line.number }}
+              </span>
+              {{ line_data.line.name }}
+            </h6>
+
+            <div class="row">
+              {% if line_data.outbound %}
+              <div class="col-6">
+                <small class="text-muted">Polazak:</small>
+                <div class="d-flex flex-column gap-1">
+                  {% for arrival in line_data.outbound %}
+                    {% if arrival.delay_minutes > 0 %}
+                    <span class="badge bg-warning text-dark">{{ arrival.arrival_time|time:"H:i" }} (+{{ arrival.delay_minutes }}min)</span>
+                    {% else %}
+                    <span class="badge bg-success">{{ arrival.arrival_time|time:"H:i" }}</span>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              </div>
+              {% endif %}
+
+              {% if line_data.inbound %}
+              <div class="col-6">
+                <small class="text-muted">Dolazak:</small>
+                <div class="d-flex flex-column gap-1">
+                  {% for arrival in line_data.inbound %}
+                    {% if arrival.delay_minutes > 0 %}
+                    <span class="badge bg-warning text-dark">{{ arrival.arrival_time|time:"H:i" }} (+{{ arrival.delay_minutes }}min)</span>
+                    {% else %}
+                    <span class="badge bg-info">{{ arrival.arrival_time|time:"H:i" }}</span>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% if not forloop.last %}<hr>{% endif %}
+          {% endfor %}
+        </div>
+      </div>
     </div>
     {% endfor %}
   </div>
 </div>
 {% endif %}
 
-{% if user.is_authenticated and favorite_stations %}
+{% if user.is_authenticated and favorite_lines %}
 <div class="mb-4">
-  <h2 class="mb-3">Stanice favoriti:</h2>
+  <h2 class="mb-3">Linije favoriti:</h2>
   <div class="row">
-    {% for station in favorite_stations %}
-    <div class="col-md-4 col-lg-2 mb-3">
-      <a href="{% url 'transit:station_detail' station.pk %}" class="btn btn-outline-primary btn-lg w-100">
-        {{ station.name }} - {{ station.address }}
-      </a>
+    {% for line_data in favorite_lines %}
+    <div class="col-md-6 mb-3">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <span class="badge bg-primary" style="background-color: {{ line_data.line.color }} !important; font-size: 1.2rem;">
+              {{ line_data.line.number }}
+            </span>
+            <strong class="ms-2">{{ line_data.line.name }}</strong>
+          </div>
+          <small class="text-muted">{{ line_data.total_stations }} stanica</small>
+        </div>
+        <div class="card-body">
+          {% if line_data.active_delay %}
+          <div class="alert alert-warning py-2 mb-3">
+            <small>
+              <i class="bi bi-exclamation-triangle me-1"></i>
+              <strong>+{{ line_data.active_delay.delay_minutes }} min</strong> kašnjenja
+            </small>
+          </div>
+          {% endif %}
+        </div>
+        <div class="card-footer text-center">
+          <a href="{% url 'transit:line_detail' line_data.line.pk %}" class="btn btn-sm btn-outline-primary">
+            Vidi cijelu rutu →
+          </a>
+        </div>
+      </div>
     </div>
     {% endfor %}
   </div>
