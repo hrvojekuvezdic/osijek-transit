@@ -1,10 +1,11 @@
 from django.shortcuts import render, get_object_or_404, redirect, reverse
-from .models import Line, LineStation, Schedule, Station, FavoriteLine, FavoriteStation
+from .models import Line, LineStation, Schedule, Station, FavoriteLine, FavoriteStation, Route
 from delays.models import Delay
 from django.utils import timezone
 from datetime import datetime, timedelta, date
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.http import JsonResponse
 
 
 def apply_delay(schedule_time, line, current_date=None):
@@ -266,3 +267,27 @@ def toggle_station_favorite(request, station_id):
             messages.success(request, f"Stanica {station.name} dodana u favorite!")
 
     return redirect(request.META.get('HTTP_REFERER', reverse('transit:line_list')))
+
+def tracking(request):
+    return render(request, 'transit/tracking.html')
+
+def get_line_routes(request, line_number):
+    try:
+        line = Line.objects.get(number=line_number)
+        routes = Route.objects.filter(line=line)
+
+        routes_data = []
+        for route in routes:
+            routes_data.append({
+                'direction': route.direction,
+                'waypoints': route.waypoints,
+                'distance': route.distance,
+                'duration': route.duration
+            })
+
+        return JsonResponse({
+            'line': line_number,
+            'routes': routes_data
+        })
+    except Line.DoesNotExist:
+        return JsonResponse({'error': 'Line not found'}, status=404)

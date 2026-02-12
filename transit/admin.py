@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Line, Station, LineStation, Schedule
+from .models import Line, Station, LineStation, Schedule, Vehicle, Route
 
 
 class LineStationInline(admin.TabularInline):
@@ -48,7 +48,22 @@ class ScheduleAdmin(admin.ModelAdmin):
         return obj.line_station.get_direction_display()
 
 
+class VehicleAdmin(admin.ModelAdmin):
+    list_display = ['vehicle_id', 'line', 'status', 'latitude', 'longitude', 'speed', 'last_updated']
+    list_filter = ['status', 'line', 'current_direction']
+    search_fields = ['vehicle_id', 'line__number', 'line__name']
+    readonly_fields = ['last_updated']
+
+
+class RouteAdmin(admin.ModelAdmin):
+    list_display = ['line', 'direction', 'name', 'distance', 'duration', 'created_at']
+    list_filter = ['line', 'direction']
+    readonly_fields = ['created_at', 'updated_at']
+
+
 admin.site.register(Line, LineAdmin)
 admin.site.register(Station, StationAdmin)
 admin.site.register(LineStation, LineStationAdmin)
 admin.site.register(Schedule, ScheduleAdmin)
+admin.site.register(Vehicle, VehicleAdmin)
+admin.site.register(Route, RouteAdmin)

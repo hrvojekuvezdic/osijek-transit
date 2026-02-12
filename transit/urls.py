@@ -10,4 +10,6 @@ urlpatterns = [
     path('station/<int:station_id>/', views.station_detail, name='station_detail'),
     path('<int:line_id>/toggle-line-favorite/', views.toggle_line_favorite, name='toggle_line_favorite'),
     path('station/<int:station_id>/toggle-station-favorite/', views.toggle_station_favorite, name='toggle_station_favorite'),
+    path('tracking/', views.tracking, name='tracking'),
+    path('api/routes/<str:line_number>/', views.get_line_routes, name='api_line_routes'),
 ]

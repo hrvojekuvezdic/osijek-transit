@@ -106,3 +106,56 @@ class FavoriteStation(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.station.name}"
+
+class Route(models.Model):
+    DIRECTION_CHOICES = [
+        ('OUTBOUND', 'Outbound'),
+        ('INBOUND', 'Inbound'),
+    ]
+
+    line = models.ForeignKey(Line, on_delete=models.CASCADE, related_name='routes')
+    name = models.CharField(max_length=100)
+    direction = models.CharField(max_length=10, choices=DIRECTION_CHOICES, default='OUTBOUND')
+
+    waypoints = models.JSONField()  # [{"lat": 45.55, "lng": 18.69}, ...]
+
+    distance = models.FloatField(null=True, blank=True)
+    duration = models.FloatField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ['line', 'direction']
+        ordering = ['line', 'direction']
+
+    def __str__(self):
+        return f"{self.line.number} - {self.name} ({len(self.waypoints)} points)"
+
+
+class Vehicle(models.Model):
+    VEHICLE_STATUS = [
+        ('ACTIVE', 'Active'),
+        ('INACTIVE', 'Inactive'),
+        ('MAINTENANCE', 'Maintenance'),
+    ]
+
+    vehicle_id = models.CharField(max_length=20, unique=True)
+    line = models.ForeignKey(Line, on_delete=models.CASCADE, related_name='vehicles')
+    status = models.CharField(max_length=20, choices=VEHICLE_STATUS, default='ACTIVE')
+
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+    last_updated = models.DateTimeField(auto_now=True)
+
+    speed = models.FloatField(default=0.0)  # km/h
+    heading = models.FloatField(default=0.0)  # degrees 0-360
+
+    current_direction = models.CharField(
+        max_length=10,
+        choices=[('OUTBOUND', 'Outbound'), ('INBOUND', 'Inbound')],
+        default='OUTBOUND'
+    )
+
+    def __str__(self):
+        return f"{self.vehicle_id} - Line {self.line.number}"

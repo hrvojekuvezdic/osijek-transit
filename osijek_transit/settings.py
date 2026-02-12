@@ -46,9 +46,15 @@ INSTALLED_APPS = [
 
 ASGI_APPLICATION = 'osijek_transit.asgi.application'
 
+# Due to limitations of InMemory Channel Layer (single processing),
+# simulation of traffic in transit app did not work. Redis Channel Layer
+# fixed the problem as it allows for cross-process communication.
 CHANNEL_LAYERS = {
     'default': {
-        'BACKEND': 'channels.layers.InMemoryChannelLayer',
+        'BACKEND': 'channels_redis.core.RedisChannelLayer',
+        'CONFIG': {
+            "hosts": [('127.0.0.1', 6379)],
+        },
     },
 }
 
