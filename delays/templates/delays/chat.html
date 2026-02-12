@@ -73,9 +73,9 @@
   </div>
 </div>
 
+<!-- Django Template syntax inside JSON without syntax errors -->
 <script id="chat-data" type="application/json">
 {
-  // to use Django Template syntax inside main JS block without syntax errors
   "isAuthenticated": {% if user.is_authenticated %}true{% else %}false{% endif %},
   "currentUserId": {% if user.is_authenticated %}{{ user.id }}{% else %}null{% endif %},
   "currentUsername": "{{ user.username|default:'Gost' }}",
