@@ -76,26 +76,27 @@ def line_detail(request, line_id):
 
     stations_data = []
     for ls in line_stations:
-        next_schedules_raw = Schedule.objects.filter(
+        all_schedules_raw = Schedule.objects.filter(
             line_station=ls,
-            day_type=day_type,
-            arrival_time__gte=current_time
-        ).order_by('arrival_time')[:3]
+            day_type=day_type
+        ).order_by('arrival_time')
 
-        if not next_schedules_raw.exists():
-            next_schedules_raw = Schedule.objects.filter(
-                line_station=ls,
-                day_type=day_type
-            ).order_by('arrival_time')[:3]
-
-        next_schedules = []
-        for schedule in next_schedules_raw:
+        all_schedules_with_delay = []
+        for schedule in all_schedules_raw:
             delayed_time, delay_mins = apply_delay(schedule.arrival_time, line, current_date)
-            next_schedules.append({
+            all_schedules_with_delay.append({
                 'original_time': schedule.arrival_time,
                 'arrival_time': delayed_time,
                 'delay_minutes': delay_mins,
             })
+
+        next_schedules = [
+            s for s in all_schedules_with_delay
+            if s['arrival_time'] >= current_time
+        ][:3]
+
+        if not next_schedules:
+            next_schedules = all_schedules_with_delay[:3]
 
         stations_data.append({
             'line_station': ls,
@@ -162,46 +163,33 @@ def station_detail(request, station_id):
                 'active_delays': active_delays,
             }
 
-        next_schedules_raw = Schedule.objects.filter(
-            line_station=ls,
-            day_type=day_type,
-            arrival_time__gte=current_time
-        ).order_by('arrival_time')[:5]
-
-        if not next_schedules_raw.exists():
-            next_schedules_raw = Schedule.objects.filter(
-                line_station=ls,
-                day_type=day_type
-            ).order_by('arrival_time')[:5]
-
-        next_schedules = []
-        for schedule in next_schedules_raw:
-            delayed_time, delay_mins = apply_delay(schedule.arrival_time, ls.line, current_date)
-            next_schedules.append({
-                'original_time': schedule.arrival_time,
-                'arrival_time': delayed_time,
-                'delay_minutes': delay_mins,
-            })
-
         all_schedules_raw = Schedule.objects.filter(
             line_station=ls,
             day_type=day_type
         ).order_by('arrival_time')
 
-        all_schedules = []
+        all_schedules_with_delay = []
         for schedule in all_schedules_raw:
             delayed_time, delay_mins = apply_delay(schedule.arrival_time, ls.line, current_date)
-            all_schedules.append({
+            all_schedules_with_delay.append({
                 'original_time': schedule.arrival_time,
                 'arrival_time': delayed_time,
                 'delay_minutes': delay_mins,
             })
 
+        next_schedules = [
+            s for s in all_schedules_with_delay
+            if s['arrival_time'] >= current_time
+        ][:5]
+
+        if not next_schedules:
+            next_schedules = all_schedules_with_delay[:5]
+
         direction_data = {
             'line_station': ls,
             'direction': ls.get_direction_display(),
             'next_arrivals': next_schedules,
-            'all_schedules': all_schedules,
+            'all_schedules': all_schedules_with_delay,
         }
 
         if ls.direction == 'OUTBOUND':
