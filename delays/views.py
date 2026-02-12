@@ -11,9 +11,32 @@ def delay_list(request):
     active_delays = all_delays.filter(resolved=False)
     resolved_delays = all_delays.filter(resolved=True)
 
+    active_grouped = {}
+    for delay in active_delays:
+        line_number = delay.line.number
+        if line_number not in active_grouped:
+            active_grouped[line_number] = {
+                'line': delay.line,
+                'delays': []
+            }
+        active_grouped[line_number]['delays'].append(delay)
+
+    resolved_grouped = {}
+    for delay in resolved_delays:
+        line_number = delay.line.number
+        if line_number not in resolved_grouped:
+            resolved_grouped[line_number] = {
+                'line': delay.line,
+                'delays': []
+            }
+        resolved_grouped[line_number]['delays'].append(delay)
+
+    active_sorted = sorted(active_grouped.values(), key=lambda x: x['line'].number)
+    resolved_sorted = sorted(resolved_grouped.values(), key=lambda x: x['line'].number)
+
     context = {
-        'active_delays': active_delays,
-        'resolved_delays': resolved_delays,
+        'active_grouped': active_sorted,
+        'resolved_grouped': resolved_sorted,
     }
     return render(request, 'delays/list.html', context)
 

@@ -18,35 +18,46 @@
 </div>
 {% endif %}
 
-{% if active_delays %}
-<div class="row">
-  {% for delay in active_delays %}
-  <div class="col-md-6 mb-3">
-    <div class="card border-warning">
-      <div class="card-header bg-warning text-dark">
-        <h5 class="mb-0">
-          {{ delay.line.number }} - {{ delay.line.name }}
-        </h5>
-      </div>
-      <div class="card-body">
-        <p class="card-text">
-          <strong>Kašnjenje:</strong> {{ delay.delay_minutes }} minuta<br />
-          <strong>Tip:</strong> {{ delay.get_delay_type_display }}<br />
-          <strong>Razlog:</strong>
-          {% if delay.description %}
-            {{ delay.description }}
-          {% else %}
-            <em class="text-muted">Nije navedeno</em>
-          {% endif %}
-          {% if delay.estimated_resolution_time %}
-          <br><strong>Procijenjeni otklon:</strong> {{ delay.estimated_resolution_time|date:"d.m.Y H:i" }}
-          {% endif %}
-        </p>
-
-        <small class="text-muted">
-          Prijavio: {{ delay.reported_by.username }} |
-          {{ delay.reported_at|date:"d.m.Y H:i" }}
-        </small>
+{% if active_grouped %}
+<div class="accordion" id="activeDelaysAccordion">
+  {% for group in active_grouped %}
+  <div class="accordion-item border-warning mb-3">
+    <h2 class="accordion-header" id="active-heading-{{ group.line.number }}">
+      <button class="accordion-button bg-warning text-dark" type="button" data-bs-toggle="collapse"
+              data-bs-target="#active-collapse-{{ group.line.number }}" aria-expanded="true">
+        <span class="badge bg-primary me-2" style="background-color: {{ group.line.color }} !important;">
+          {{ group.line.number }}
+        </span>
+        {{ group.line.name }}
+        <span class="badge bg-dark ms-2">{{ group.delays|length }} kašnjenje/a</span>
+      </button>
+    </h2>
+    <div id="active-collapse-{{ group.line.number }}" class="accordion-collapse collapse show"
+         aria-labelledby="active-heading-{{ group.line.number }}">
+      <div class="accordion-body">
+        {% for delay in group.delays %}
+        <div class="card mb-2">
+          <div class="card-body">
+            <p class="card-text mb-2">
+              <strong>Kašnjenje:</strong> {{ delay.delay_minutes }} minuta<br />
+              <strong>Tip:</strong> {{ delay.get_delay_type_display }}<br />
+              <strong>Razlog:</strong>
+              {% if delay.description %}
+                {{ delay.description }}
+              {% else %}
+                <em class="text-muted">Nije navedeno</em>
+              {% endif %}
+              {% if delay.estimated_resolution_time %}
+              <br><strong>Procijenjeni otklon:</strong> {{ delay.estimated_resolution_time|date:"d.m.Y H:i" }}
+              {% endif %}
+            </p>
+            <small class="text-muted">
+              Prijavio: {{ delay.reported_by.username }} |
+              {{ delay.reported_at|date:"d.m.Y H:i" }}
+            </small>
+          </div>
+        </div>
+        {% endfor %}
       </div>
     </div>
   </div>
@@ -75,36 +86,47 @@
   <h1>Riješena kašnjenja</h1>
 </div>
 
-{% if resolved_delays %}
-<div class="row">
-  {% for delay in resolved_delays %}
-  <div class="col-md-6 mb-3">
-    <div class="card border-success">
-      <div class="card-header bg-success text-white">
-        <h5 class="mb-0">
-          {{ delay.line.number }} - {{ delay.line.name }}
-        </h5>
-      </div>
-      <div class="card-body">
-        <p class="card-text">
-          <strong>Kašnjenje:</strong> {{ delay.delay_minutes }} minuta<br />
-          <strong>Tip:</strong> {{ delay.get_delay_type_display }}<br />
-          <strong>Razlog:</strong>
-          {% if delay.description %}
-            {{ delay.description }}
-          {% else %}
-            <em class="text-muted">Nije navedeno</em>
-          {% endif %}
-        </p>
-
-        <small class="text-muted">
-          Prijavio: {{ delay.reported_by.username }} |
-          {{ delay.reported_at|date:"d.m.Y H:i" }}
-          <br>
-          {% if delay.resolved_at %}
-          Riješeno: {{ delay.resolved_at|date:"d.m.Y H:i" }}
-          {% endif %}
-        </small>
+{% if resolved_grouped %}
+<div class="accordion" id="resolvedDelaysAccordion">
+  {% for group in resolved_grouped %}
+  <div class="accordion-item border-success mb-3">
+    <h2 class="accordion-header" id="resolved-heading-{{ group.line.number }}">
+      <button class="accordion-button collapsed bg-success text-white" type="button" data-bs-toggle="collapse"
+              data-bs-target="#resolved-collapse-{{ group.line.number }}" aria-expanded="false">
+        <span class="badge bg-primary me-2" style="background-color: {{ group.line.color }} !important;">
+          {{ group.line.number }}
+        </span>
+        {{ group.line.name }}
+        <span class="badge bg-dark ms-2">{{ group.delays|length }} kašnjenje/a</span>
+      </button>
+    </h2>
+    <div id="resolved-collapse-{{ group.line.number }}" class="accordion-collapse collapse"
+         aria-labelledby="resolved-heading-{{ group.line.number }}">
+      <div class="accordion-body">
+        {% for delay in group.delays %}
+        <div class="card mb-2">
+          <div class="card-body">
+            <p class="card-text mb-2">
+              <strong>Kašnjenje:</strong> {{ delay.delay_minutes }} minuta<br />
+              <strong>Tip:</strong> {{ delay.get_delay_type_display }}<br />
+              <strong>Razlog:</strong>
+              {% if delay.description %}
+                {{ delay.description }}
+              {% else %}
+                <em class="text-muted">Nije navedeno</em>
+              {% endif %}
+            </p>
+            <small class="text-muted">
+              Prijavio: {{ delay.reported_by.username }} |
+              {{ delay.reported_at|date:"d.m.Y H:i" }}
+              <br>
+              {% if delay.resolved_at %}
+              Riješeno: {{ delay.resolved_at|date:"d.m.Y H:i" }}
+              {% endif %}
+            </small>
+          </div>
+        </div>
+        {% endfor %}
       </div>
     </div>
   </div>
