@@ -174,7 +174,7 @@
 
 <div class="card mt-4">
   <div class="card-header">
-    <h5 class="mb-0">Puni raspored - {{ day_type }}</h5>
+    <h5 class="mb-0">Puni raspored</h5>
   </div>
   <div class="card-body">
     {% for data in lines_data %}
@@ -189,43 +189,150 @@
         {% endif %}
       </h5>
 
-      <div class="row">
-        {% if data.outbound %}
-        <div class="col-md-6">
-          <h6 class="text-muted mb-2">Polazak</h6>
-          {% if data.outbound.all_schedules %}
-          <div class="d-flex flex-wrap gap-1 mb-3">
-            {% for arrival in data.outbound.all_schedules %}
-              {% if arrival.delay_minutes > 0 %}
-              <small class="badge bg-warning text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+      <ul class="nav nav-tabs mb-3" id="schedule-tabs-{{ data.line.number }}" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="weekday-tab-{{ data.line.number }}" data-bs-toggle="tab"
+                  data-bs-target="#weekday-{{ data.line.number }}" type="button" role="tab">
+            Radni dan
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="saturday-tab-{{ data.line.number }}" data-bs-toggle="tab"
+                  data-bs-target="#saturday-{{ data.line.number }}" type="button" role="tab">
+            Subota
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="sunday-tab-{{ data.line.number }}" data-bs-toggle="tab"
+                  data-bs-target="#sunday-{{ data.line.number }}" type="button" role="tab">
+            Nedjelja/Praznik
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content" id="schedule-content-{{ data.line.number }}">
+        <div class="tab-pane fade show active" id="weekday-{{ data.line.number }}" role="tabpanel">
+          <div class="row">
+            {% if data.outbound %}
+            <div class="col-md-6">
+              <h6 class="text-muted mb-2">Polazak</h6>
+              {% if data.outbound.all_day_types.WEEKDAY %}
+              <div class="d-flex flex-wrap gap-1 mb-3">
+                {% for arrival in data.outbound.all_day_types.WEEKDAY %}
+                  {% if arrival.delay_minutes > 0 %}
+                  <small class="badge bg-warning text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+                  {% else %}
+                  <small class="badge bg-light text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+                  {% endif %}
+                {% endfor %}
+              </div>
               {% else %}
-              <small class="badge bg-light text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+              <p class="text-muted small">Nema rasporeda</p>
               {% endif %}
-            {% endfor %}
-          </div>
-          {% else %}
-          <p class="text-muted small">Nema rasporeda</p>
-          {% endif %}
-        </div>
-        {% endif %}
-        {% if data.inbound %}
-        <div class="col-md-6 {% if data.outbound %}border-start{% endif %}">
-          <h6 class="text-muted mb-2">Dolazak</h6>
-          {% if data.inbound.all_schedules %}
-          <div class="d-flex flex-wrap gap-1 mb-3">
-            {% for arrival in data.inbound.all_schedules %}
-              {% if arrival.delay_minutes > 0 %}
-              <small class="badge bg-warning text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+            </div>
+            {% endif %}
+            {% if data.inbound %}
+            <div class="col-md-6 {% if data.outbound %}border-start{% endif %}">
+              <h6 class="text-muted mb-2">Dolazak</h6>
+              {% if data.inbound.all_day_types.WEEKDAY %}
+              <div class="d-flex flex-wrap gap-1 mb-3">
+                {% for arrival in data.inbound.all_day_types.WEEKDAY %}
+                  {% if arrival.delay_minutes > 0 %}
+                  <small class="badge bg-warning text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+                  {% else %}
+                  <small class="badge bg-light text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+                  {% endif %}
+                {% endfor %}
+              </div>
               {% else %}
-              <small class="badge bg-light text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+              <p class="text-muted small">Nema rasporeda</p>
               {% endif %}
-            {% endfor %}
+            </div>
+            {% endif %}
           </div>
-          {% else %}
-          <p class="text-muted small">Nema rasporeda</p>
-          {% endif %}
         </div>
-        {% endif %}
+
+        <div class="tab-pane fade" id="saturday-{{ data.line.number }}" role="tabpanel">
+          <div class="row">
+            {% if data.outbound %}
+            <div class="col-md-6">
+              <h6 class="text-muted mb-2">Polazak</h6>
+              {% if data.outbound.all_day_types.SATURDAY %}
+              <div class="d-flex flex-wrap gap-1 mb-3">
+                {% for arrival in data.outbound.all_day_types.SATURDAY %}
+                  {% if arrival.delay_minutes > 0 %}
+                  <small class="badge bg-warning text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+                  {% else %}
+                  <small class="badge bg-light text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              {% else %}
+              <p class="text-muted small">Nema rasporeda</p>
+              {% endif %}
+            </div>
+            {% endif %}
+            {% if data.inbound %}
+            <div class="col-md-6 {% if data.outbound %}border-start{% endif %}">
+              <h6 class="text-muted mb-2">Dolazak</h6>
+              {% if data.inbound.all_day_types.SATURDAY %}
+              <div class="d-flex flex-wrap gap-1 mb-3">
+                {% for arrival in data.inbound.all_day_types.SATURDAY %}
+                  {% if arrival.delay_minutes > 0 %}
+                  <small class="badge bg-warning text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+                  {% else %}
+                  <small class="badge bg-light text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              {% else %}
+              <p class="text-muted small">Nema rasporeda</p>
+              {% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="sunday-{{ data.line.number }}" role="tabpanel">
+          <div class="row">
+            {% if data.outbound %}
+            <div class="col-md-6">
+              <h6 class="text-muted mb-2">Polazak</h6>
+              {% if data.outbound.all_day_types.SUNDAY %}
+              <div class="d-flex flex-wrap gap-1 mb-3">
+                {% for arrival in data.outbound.all_day_types.SUNDAY %}
+                  {% if arrival.delay_minutes > 0 %}
+                  <small class="badge bg-warning text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+                  {% else %}
+                  <small class="badge bg-light text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              {% else %}
+              <p class="text-muted small">Nema rasporeda</p>
+              {% endif %}
+            </div>
+            {% endif %}
+            {% if data.inbound %}
+            <div class="col-md-6 {% if data.outbound %}border-start{% endif %}">
+              <h6 class="text-muted mb-2">Dolazak</h6>
+              {% if data.inbound.all_day_types.SUNDAY %}
+              <div class="d-flex flex-wrap gap-1 mb-3">
+                {% for arrival in data.inbound.all_day_types.SUNDAY %}
+                  {% if arrival.delay_minutes > 0 %}
+                  <small class="badge bg-warning text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+                  {% else %}
+                  <small class="badge bg-light text-dark">{{ arrival.arrival_time|time:"H:i" }}</small>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              {% else %}
+              <p class="text-muted small">Nema rasporeda</p>
+              {% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
       </div>
 
       {% if not forloop.last %}<hr>{% endif %}

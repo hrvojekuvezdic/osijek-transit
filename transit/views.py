@@ -144,11 +144,11 @@ def station_detail(request, station_id):
     weekday = now.weekday()
 
     if weekday < 5:
-        day_type = 'WEEKDAY'
+        current_day_type = 'WEEKDAY'
     elif weekday == 5:
-        day_type = 'SATURDAY'
+        current_day_type = 'SATURDAY'
     else:
-        day_type = 'SUNDAY'
+        current_day_type = 'SUNDAY'
 
     line_stations = LineStation.objects.filter(
         station=station
@@ -159,45 +159,64 @@ def station_detail(request, station_id):
         line_number = ls.line.number
 
         if line_number not in lines_dict:
-            active_delays = Delay.objects.filter(
+            active_delay = Delay.objects.filter(
                 line=ls.line,
                 resolved=False
-            ).order_by('-delay_minutes')
+            ).order_by('-delay_minutes').first()
 
             lines_dict[line_number] = {
                 'line': ls.line,
                 'outbound': None,
                 'inbound': None,
-                'active_delays': active_delays,
+                'active_delay': active_delay,
             }
 
-        all_schedules_raw = Schedule.objects.filter(
+        all_schedules_raw_current = Schedule.objects.filter(
             line_station=ls,
-            day_type=day_type
+            day_type=current_day_type
         ).order_by('arrival_time')
 
-        all_schedules_with_delay = []
-        for schedule in all_schedules_raw:
+        all_schedules_with_delay_current = []
+        for schedule in all_schedules_raw_current:
             delayed_time, delay_mins = apply_delay(schedule.arrival_time, ls.line, current_date)
-            all_schedules_with_delay.append({
+            all_schedules_with_delay_current.append({
                 'original_time': schedule.arrival_time,
                 'arrival_time': delayed_time,
                 'delay_minutes': delay_mins,
             })
 
         next_schedules = [
-            s for s in all_schedules_with_delay
+            s for s in all_schedules_with_delay_current
             if s['arrival_time'] >= current_time
         ][:5]
 
         if not next_schedules:
-            next_schedules = all_schedules_with_delay[:5]
+            next_schedules = all_schedules_with_delay_current[:5]
+
+        all_day_types = {}
+        for dtype in ['WEEKDAY', 'SATURDAY', 'SUNDAY']:
+            schedules_raw = Schedule.objects.filter(
+                line_station=ls,
+                day_type=dtype
+            ).order_by('arrival_time')
+
+            schedules_with_delay = []
+            for schedule in schedules_raw:
+                delayed_time, delay_mins = apply_delay(schedule.arrival_time, ls.line, current_date)
+                schedules_with_delay.append({
+                    'original_time': schedule.arrival_time,
+                    'arrival_time': delayed_time,
+                    'delay_minutes': delay_mins,
+                })
+
+            all_day_types[dtype] = schedules_with_delay
 
         direction_data = {
             'line_station': ls,
             'direction': ls.get_direction_display(),
             'next_arrivals': next_schedules,
-            'all_schedules': all_schedules_with_delay,
+            'all_schedules': all_schedules_with_delay_current,
+            'all_day_types': all_day_types,
         }
 
         if ls.direction == 'OUTBOUND':
@@ -218,7 +237,7 @@ def station_detail(request, station_id):
         'station': station,
         'lines_data': lines_data,
         'current_time': current_time,
-        'day_type': day_type,
+        'day_type': current_day_type,
         'is_favorite': is_favorite,
     }
 
