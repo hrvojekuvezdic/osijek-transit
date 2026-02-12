@@ -103,6 +103,10 @@ DATABASES = {
     }
 }
 
+# Override default value for DATA_UPLOAD_MAX_NUMBER_FIELDS.
+# Needed for generating (a lot of) schedules via transit management command:
+# - generate_schedule.py
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 10000
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators

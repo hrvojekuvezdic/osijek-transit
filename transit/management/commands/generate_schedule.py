@@ -1,45 +1,83 @@
-import os
-import django
+# Python script and Django managemenet command which generates schedule for stations belonging to 
+# a specified line and a specified direction and day type.
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'osijek_transit.settings')
-django.setup()
-
+from django.core.management.base import BaseCommand
 from transit.models import LineStation, Schedule
 from datetime import time, timedelta, datetime, date
 
-LINE_NUMBER = '1'
-DIRECTION = 'INBOUND'
-DAY_TYPE = 'SUNDAY'
 
-INTERVALS = [
-    (time(4, 55), time(5, 25), 15),
-    (time(5, 35), time(6, 5), 10),
-    (time(6, 13), time(12, 45), 8),
-    (time(13, 0), time(19, 0), 10),
-    (time(19, 15), time(23, 45), 15),
-]
+class Command(BaseCommand):
+    help = 'Populate schedules for a line'
 
-line_stations = LineStation.objects.filter(
-    line__number=LINE_NUMBER,
-    direction=DIRECTION
-).order_by('order')
+    def add_arguments(self, parser):
+        parser.add_argument('line', type=str, help='Line number')
+        parser.add_argument('direction', type=str, help='OUTBOUND or INBOUND')
+        parser.add_argument('day_type', type=str, help='WEEKDAY, SATURDAY, or SUNDAY')
 
-for ls in line_stations:
-    offset = ls.order * 2
-    for start, end, freq in INTERVALS:
-        current = datetime.combine(date.today(), start)
-        end_dt = datetime.combine(date.today(), end)
-        while current < end_dt:
-            arrival = (current + timedelta(minutes=offset)).time()
-            Schedule.objects.create(
-                line_station=ls, 
-                arrival_time=arrival, 
-                day_type=DAY_TYPE
-            )
-            current += timedelta(minutes=freq)
+    def handle(self, *args, **options):
+        LINE_NUMBER = options['line']
+        DIRECTION = options['direction']
+        DAY_TYPE = options['day_type']
 
-total = Schedule.objects.filter(
-    line_station__line__number=LINE_NUMBER,
-    line_station__direction=DIRECTION,
-    day_type=DAY_TYPE
-).count()
+        if DAY_TYPE == 'WEEKDAY' and DIRECTION == 'OUTBOUND':
+            INTERVALS = [
+                (time(4, 0), time(7, 0), 15),
+                (time(7, 8), time(20, 0), 8),
+                (time(20, 15), time(23, 45), 10),
+            ]
+        elif DAY_TYPE == 'WEEKDAY' and DIRECTION == 'INBOUND':
+            INTERVALS = [
+                (time(4, 15), time(7, 15), 15),
+                (time(7, 23), time(20, 15), 8),
+                (time(20, 30), time(0, 0), 10),
+            ]
+        elif DAY_TYPE == 'SATURDAY' and DIRECTION == 'OUTBOUND':
+            INTERVALS = [
+                (time(6, 0), time(7, 0), 15),
+                (time(7, 8), time(20, 0), 10),
+                (time(20, 15), time(23, 45), 15),
+            ]
+        elif DAY_TYPE == 'SATURDAY' and DIRECTION == 'INBOUND':
+            INTERVALS = [
+                (time(6, 15), time(7, 15), 15),
+                (time(7, 23), time(20, 15), 10),
+                (time(20, 35), time(23, 45), 20),
+            ]
+        elif DAY_TYPE == 'SUNDAY' and DIRECTION == 'OUTBOUND':
+            INTERVALS = [
+                (time(6, 0), time(23, 0), 15),
+            ]
+        elif DAY_TYPE == 'SUNDAY' and DIRECTION == 'INBOUND':
+            INTERVALS = [
+                (time(6, 15), time(23, 15), 15),
+            ]
+        else:
+            self.stdout.write(self.style.ERROR('Define intervals for this combination'))
+            return
+
+        line_stations = LineStation.objects.filter(
+            line__number=LINE_NUMBER,
+            direction=DIRECTION
+        ).order_by('order')
+
+        if not line_stations.exists():
+            self.stdout.write(self.style.ERROR(f'No stations found for Line {LINE_NUMBER} {DIRECTION}'))
+            return
+
+        created = 0
+        for ls in line_stations:
+            offset = ls.order * 2
+            for start, end, freq in INTERVALS:
+                current = datetime.combine(date.today(), start)
+                end_dt = datetime.combine(date.today(), end)
+                while current < end_dt:
+                    arrival = (current + timedelta(minutes=offset)).time()
+                    Schedule.objects.create(
+                        line_station=ls,
+                        arrival_time=arrival,
+                        day_type=DAY_TYPE
+                    )
+                    created += 1
+                    current += timedelta(minutes=freq)
+
+        self.stdout.write(self.style.SUCCESS(f'✓ Created {created} schedules for Line {LINE_NUMBER} {DIRECTION} {DAY_TYPE}'))
