@@ -46,7 +46,7 @@
           <span class="text-muted">
             <i class="bi bi-geo-alt"></i> Stanice:
           </span>
-          <strong>{{ line.linestation_set.count|default:"0" }}</strong>
+          <strong>{{ line.station_count }}</strong>
         </div>
 
         {% if line.delay_set.filter.exists and line.has_active_delays %}

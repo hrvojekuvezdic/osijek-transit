@@ -7,6 +7,9 @@
     <li class="breadcrumb-item">
       <a href="{% url 'transit:line_list' %}">Linije</a>
     </li>
+    <li class="breadcrumb-item">
+      <a href="{% url 'transit:line_detail' lines_data.0.line.pk %}">{{ lines_data.0.line.number }}</a>
+    </li>
     <li class="breadcrumb-item active">{{ station.name }}</li>
   </ol>
 </nav>

@@ -15,6 +15,10 @@ class Line(models.Model):
     def get_active_delays(self):
         return self.delay_set.filter(resolved=False).order_by('-delay_minutes')
 
+    @property
+    def station_count(self):
+        return self.linestation_set.values('station').distinct().count()
+
     class Meta:
         ordering = ['number']
 
