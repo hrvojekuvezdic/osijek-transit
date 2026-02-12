@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Info Panel{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>Info Panel</h1>
+  {% if user.is_authenticated and user.role == 'ADMIN' %}
+  <a href="{% url 'transit:info_create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-2"></i>Nova obavijest
+  </a>
+  {% endif %}
+</div>
+
+{% if infos %}
+<div class="row">
+  {% for info in infos %}
+  <div class="col-md-6 mb-3">
+    <div class="card h-100 border-{% if info.priority == 'HIGH' %}danger{% elif info.priority == 'MEDIUM' %}warning{% else %}info{% endif %}">
+      <div class="card-header bg-{% if info.priority == 'HIGH' %}danger{% elif info.priority == 'MEDIUM' %}warning{% else %}info{% endif %} text-{% if info.priority == 'HIGH' or info.priority == 'MEDIUM' %}dark{% else %}white{% endif %}">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">{{ info.title }}</h5>
+          <span class="badge bg-dark">{{ info.get_info_type_display }}</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-text">{{ info.description }}</p>
+
+        {% if info.line %}
+        <p class="mb-1">
+          <strong>Linija:</strong>
+          <span class="badge bg-primary" style="background-color: {{ info.line.color }} !important;">
+            {{ info.line.number }}
+          </span>
+          {{ info.line.name }}
+        </p>
+        {% endif %}
+
+        <small class="text-muted">
+          <i class="bi bi-calendar me-1"></i>
+          {{ info.start_date|date:"d.m.Y H:i" }}
+          {% if info.end_date %}
+          - {{ info.end_date|date:"d.m.Y H:i" }}
+          {% endif %}
+        </small>
+      </div>
+      {% if user.is_authenticated and user.role == 'ADMIN' %}
+      <div class="card-footer">
+        <form method="post" action="{% url 'transit:info_delete' info.id %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Sigurno želite obrisati ovu obavijest?')">
+            <i class="bi bi-trash me-1"></i>Obriši
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+  <h5 class="alert-heading">Nema aktivnih obavijesti</h5>
+  <p class="mb-0">Trenutno nema obavijesti za prikaz.</p>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -12,4 +12,7 @@ urlpatterns = [
     path('station/<int:station_id>/toggle-station-favorite/', views.toggle_station_favorite, name='toggle_station_favorite'),
     path('tracking/', views.tracking, name='tracking'),
     path('api/routes/<str:line_number>/', views.get_line_routes, name='api_line_routes'),
+    path('info/', views.info_panel, name='info_panel'),
+    path('info/create/', views.info_create, name='info_create'),
+    path('info/delete/<int:info_id>/', views.info_delete, name='info_delete'),
 ]

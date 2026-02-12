@@ -1,11 +1,14 @@
 from django.shortcuts import render, get_object_or_404, redirect, reverse
-from .models import Line, LineStation, Schedule, Station, FavoriteLine, FavoriteStation, Route
+from .models import Line, LineStation, Schedule, Station, FavoriteLine, FavoriteStation, Route, InfoPanel
 from delays.models import Delay
 from django.utils import timezone
 from datetime import datetime, timedelta, date
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse
+from accounts.models import CustomUser
+from django.db.models import Q
+from .forms import InfoPanelForm
 
 
 def apply_delay(schedule_time, line, current_date=None):
@@ -306,3 +309,54 @@ def get_line_routes(request, line_number):
         })
     except Line.DoesNotExist:
         return JsonResponse({'error': 'Line not found'}, status=404)
+
+def info_panel(request):
+    now = timezone.now()
+
+    active_infos = InfoPanel.objects.filter(
+        is_active=True,
+        start_date__lte=now
+    ).filter(
+        Q(end_date__isnull=True) | Q(end_date__gte=now)
+    ).select_related('line', 'created_by').order_by('-priority', '-created_at')
+
+    context = {
+        'infos': active_infos,
+    }
+    return render(request, 'transit/info_panel.html', context)
+
+
+@login_required
+def info_create(request):
+    if request.user.role != CustomUser.UserRole.ADMIN:
+        messages.error(request, 'Nemate dozvolu za kreiranje obavijesti.')
+        return redirect('transit:info_panel')
+
+    if request.method == 'POST':
+        form = InfoPanelForm(request.POST)
+        if form.is_valid():
+            info = form.save(commit=False)
+            info.created_by = request.user
+            info.save()
+            messages.success(request, 'Obavijest uspješno kreirana!')
+            return redirect('transit:info_panel')
+    else:
+        form = InfoPanelForm()
+
+    return render(request, 'transit/info_form.html', {'form': form})
+
+
+@login_required
+def info_delete(request, info_id):
+    if request.user.role != CustomUser.UserRole.ADMIN:
+        messages.error(request, 'Nemate dozvolu za brisanje obavijesti.')
+        return redirect('transit:info_panel')
+
+    info = get_object_or_404(InfoPanel, pk=info_id)
+
+    if request.method == 'POST':
+        info.delete()
+        messages.success(request, 'Obavijest uspješno obrisana!')
+        return redirect('transit:info_panel')
+
+    return redirect('transit:info_panel')

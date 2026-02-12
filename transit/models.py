@@ -1,5 +1,6 @@
 from django.db import models
 from accounts.models import CustomUser
+from django.utils import timezone
 
 class Line(models.Model):
     number = models.CharField(max_length=10, unique=True)
@@ -163,3 +164,48 @@ class Vehicle(models.Model):
 
     def __str__(self):
         return f"{self.vehicle_id} - Line {self.line.number}"
+
+class InfoPanel(models.Model):
+    PRIORITY_CHOICES = [
+        ('LOW', 'Niska'),
+        ('MEDIUM', 'Srednja'),
+        ('HIGH', 'Visoka'),
+    ]
+
+    TYPE_CHOICES = [
+        ('INFO', 'Informacija'),
+        ('WARNING', 'Upozorenje'),
+        ('MAINTENANCE', 'Održavanje'),
+        ('EVENT', 'Događaj'),
+    ]
+
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    info_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default='INFO')
+    priority = models.CharField(max_length=10, choices=PRIORITY_CHOICES, default='MEDIUM')
+
+    line = models.ForeignKey(Line, on_delete=models.CASCADE, null=True, blank=True)
+
+    is_active = models.BooleanField(default=True)
+    start_date = models.DateTimeField()
+    end_date = models.DateTimeField(null=True, blank=True)
+
+    created_by = models.ForeignKey('accounts.CustomUser', on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-priority', '-created_at']
+
+    def __str__(self):
+        return f"{self.title} ({self.get_info_type_display()})"
+
+    def is_currently_active(self):
+        now = timezone.now()
+        if not self.is_active:
+            return False
+        if now < self.start_date:
+            return False
+        if self.end_date and now > self.end_date:
+            return False
+        return True
