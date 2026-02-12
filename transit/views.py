@@ -79,7 +79,7 @@ def line_detail(request, line_id):
     active_delay = Delay.objects.filter(
         line=line,
         resolved=False
-    ).order_by('-reported_at').first()
+    ).order_by('-delay_minutes').first()
 
     stations_data = []
     for ls in line_stations:
