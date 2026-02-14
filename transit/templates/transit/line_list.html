@@ -1,33 +1,39 @@
 {% extends 'base.html' %}
 {% block title %}Linije - Osijek Transit{% endblock %}
-{% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h1 class="mb-0">Sve linije</h1>
-  <div class="d-flex gap-2 align-items-center">
-    {% if user.is_authenticated and user.role == 'ADMIN' %}
-    <a href="{% url 'transit:line_create' %}" class="btn btn-primary">
-      <i class="bi bi-plus-circle me-2"></i>Nova linija
-    </a>
-    {% endif %}
+{% block content %}
+<div class="card border-0 shadow-lg text-center rounded-4 mb-5" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+  <div class="card-body p-5">
+    <div class="col-md-8 mx-auto">
+      <h1 class="display-4 fw-bold mb-3 text-white">Sve linije</h1>
+      <p class="fs-5 mb-0 text-white opacity-75">Pregled svih aktivnih linija gradskog prijevoza</p>
+    </div>
   </div>
 </div>
 
+{% if user.is_authenticated and user.role == 'ADMIN' %}
+<div class="text-end mb-4">
+  <a href="{% url 'transit:line_create' %}" class="btn btn-lg px-4 shadow-sm text-white hover-lift" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+    <i class="bi bi-plus-circle me-2"></i>Nova linija
+  </a>
+</div>
+{% endif %}
+
 {% if lines %}
-<div class="row">
+<div class="row g-4">
   {% for line in lines %}
-  <div class="col-md-6 col-lg-4 mb-3">
-    <div class="card h-100 shadow-sm border-0">
-      <div class="card-body">
-        <div class="d-flex align-items-start justify-content-between mb-3">
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm h-100 hover-lift d-flex flex-column" style="border-left: 4px solid {{ line.color }};">
+      <div class="card-header border-bottom py-3 bg-white">
+        <div class="d-flex align-items-start justify-content-between">
           <div class="d-flex align-items-center flex-grow-1">
-            <span class="badge bg-primary me-3" style="background-color: {{ line.color }} !important; font-size: 1.5rem; padding: 0.75rem 1rem;">
+            <span class="badge fs-5 px-3 py-2 me-3 shadow-sm text-white" style="background-color: {{ line.color }};">
               {{ line.number }}
             </span>
             <div>
-              <h5 class="card-title mb-1">{{ line.name }}</h5>
+              <h5 class="mb-1 fw-bold" style="color: #1e40af;">{{ line.name }}</h5>
               <small class="text-muted">
-                {{ line.station_count }} stanica
+                <i class="bi bi-signpost-2 me-1"></i>{{ line.station_count }} stanica
               </small>
             </div>
           </div>
@@ -35,52 +41,67 @@
           {% if user.is_authenticated %}
           <form method="post" action="{% url 'transit:toggle_line_favorite' line.pk %}" class="ms-2">
             {% csrf_token %}
-            <button type="submit" class="btn btn-sm btn-link p-0 text-decoration-none" style="font-size: 1.5rem;">
+            <button type="submit" class="btn btn-sm btn-link p-0 text-decoration-none" style="font-size: 1.75rem; line-height: 1;">
               {% if line.pk in favorite_line_ids %}
                 <span style="color: #dc3545;">♥</span>
               {% else %}
-                <span style="color: #dee2e6;">♡</span>
+                <span style="color: #cbd5e0;">♡</span>
               {% endif %}
             </button>
           </form>
           {% endif %}
         </div>
+      </div>
 
+      <div class="card-body py-3 flex-grow-1 d-flex align-items-center">
         {% if line.has_active_delays %}
-        <div class="alert alert-warning mt-3 mb-3 py-2 px-3">
-          <small><strong>Aktivnih kašnjenja: {{ line.get_active_delays.count }}</strong></small>
+        <div class="border-0 shadow-sm py-2 px-3 w-100 rounded-3 text-white" style="background-color: #f59e0b;">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <strong>{{ line.get_active_delays.count }}</strong> aktivnih kašnjenja
+        </div>
+        {% else %}
+        <div class="text-center py-2 w-100">
+          <i class="bi bi-check-circle fs-2 text-success"></i>
+          <p class="mb-0 mt-1 small text-muted fw-medium">Normalan rad</p>
         </div>
         {% endif %}
-
       </div>
-      <div class="card-footer bg-transparent border-0 pt-0">
-  <div class="d-flex gap-2">
-    <a href="{% url 'transit:line_detail' line.pk %}" class="btn btn-primary flex-grow-1">
-      Vidi raspored
-    </a>
-    {% if user.is_authenticated and user.role == 'ADMIN' %}
-    <a href="{% url 'transit:line_edit' line.pk %}" class="btn btn-outline-secondary">
-      <i class="bi bi-pencil me-1"></i>Uredi
-    </a>
-    <form method="post" action="{% url 'transit:line_delete' line.pk %}" class="d-inline">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Sigurno želite obrisati ovu liniju?')">
-        <i class="bi bi-trash me-1"></i>Obriši
-      </button>
-    </form>
-    {% endif %}
-  </div>
-</div>
 
+      <div class="card-footer bg-white border-top pt-3 pb-3">
+        <div class="d-flex gap-2">
+          <a href="{% url 'transit:line_detail' line.pk %}" class="btn btn-outline-primary flex-grow-1 fw-semibold">
+            <i class="bi bi-calendar3 me-1"></i>Raspored
+          </a>
+          {% if user.is_authenticated and user.role == 'ADMIN' %}
+          <a href="{% url 'transit:line_edit' line.pk %}" class="btn btn-outline-secondary" title="Uredi">
+            <i class="bi bi-pencil"></i>
+          </a>
+          <form method="post" action="{% url 'transit:line_delete' line.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger" title="Obriši" onclick="return confirm('Sigurno želite obrisati ovu liniju?')">
+              <i class="bi bi-trash"></i>
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
     </div>
   </div>
   {% endfor %}
 </div>
 
 {% else %}
-<div class="alert alert-info">
-  <h5 class="alert-heading">Nema dostupnih linija</h5>
-  <p class="mb-0">Trenutno nema linija u sustavu.</p>
+<div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+  <i class="bi bi-bus-front text-muted mb-3" style="font-size: 4rem; opacity: 0.3;"></i>
+  <h4 class="fw-bold mb-2">Nema dostupnih linija</h4>
+  <p class="text-muted mb-0">Trenutno nema linija u sustavu.</p>
+  {% if user.is_authenticated and user.role == 'ADMIN' %}
+  <div class="mt-4">
+    <a href="{% url 'transit:line_create' %}" class="btn btn-primary btn-lg px-5">
+      <i class="bi bi-plus-circle me-2"></i>Dodaj prvu liniju
+    </a>
+  </div>
+  {% endif %}
 </div>
 {% endif %}
 
