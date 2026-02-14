@@ -9,7 +9,6 @@
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5%2E3-purple)
 ![WebSockets](https://img.shields.io/badge/WebSockets-Channels-orange)
 
-
 ---
 
 ## Table of Contents
@@ -25,36 +24,36 @@
 
 ## Features
 
-### - Line & Station Management
+### Line & Station Management
 - View all active tram lines
 - Detailed station displays per line
 - Search stations
 - Display travel direction (outbound/inbound)
 
-### - Schedule System
+### Schedule System
 - Dynamic schedules by day type (weekday, Saturday, Sunday)
 - Display next 5 arrivals at each station in quick view
 - Delay calculation
 - Integration with active delays
 
-### - Live Tracking
+### Live Tracking
 - Real-time tram tracking on map
 - Leaflet.js map with markers
 - Statistics: active vehicles, average speed, active lines
 - WebSocket real-time updates
 
-### - Delay System
+### Delay System
 - Delay reporting by drivers/administrators
 - Automatic delay display on schedules
 - Group delays by line
 - Resolved delay history
 
-### - Chat (Reports)
+### Chat (Reports)
 - Real-time chat for communication
 - WebSocket-powered messaging
 - Role-based badges (Admin, Driver, Passenger)
 
-### - Info Panel
+### Info Panel
 - Notices about maintenance, changes, special events
 - Different types (Info, Warning, Event, Maintenance)
 - Link notices to specific lines
@@ -155,6 +154,8 @@ Admin: http://localhost:8000/admin/
 ```bash
 python manage.py simulate_vehicles --speed <speed> --interval 2 --loop
 ```
+
+For steps 3, 4 and 6 it is suggested to open three separate terminals: one for Redis server, one for development server and one for simulating traffic.
 
 ---
 
