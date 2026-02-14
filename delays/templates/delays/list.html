@@ -29,7 +29,7 @@
           {{ group.line.number }}
         </span>
         {{ group.line.name }}
-        <span class="badge bg-dark ms-2">{{ group.delays|length }} kašnjenje/a</span>
+        <span class="badge bg-dark ms-2">Ukupno: {{ group.delays|length }}</span>
       </button>
     </h2>
     <div id="active-collapse-{{ group.line.number }}" class="accordion-collapse collapse show"
@@ -50,13 +50,13 @@
                       <em class="text-muted">Nije navedeno</em>
                     {% endif %}
                     {% if delay.estimated_resolution_time %}
-                    <br><strong>Procijenjeni otklon:</strong> {{ delay.estimated_resolution_time|date:"d.m.Y H:i" }}
+                      <br><strong>Procijenjeni otklon:</strong> {{ delay.estimated_resolution_time|date:"d.m.Y H:i" }}
+                    {% endif %}
+                      <br><strong>Dodano:</strong> {{ delay.reported_at|date:"d.m.Y H:i" }}
+                    {% if user.role == 'ADMIN' or user.role == 'DRIVER' %}
+                      <br><strong>Prijavio:</strong> {{ delay.reported_by.username }}
                     {% endif %}
                   </p>
-                  <small class="text-muted">
-                    Prijavio: {{ delay.reported_by.username }} |
-                    {{ delay.reported_at|date:"d.m.Y H:i" }}
-                  </small>
                 </div>
                 {% if user.is_authenticated and user.role == 'ADMIN' or delay.reported_by == user %}
                 <form method="post" action="{% url 'delays:resolve' delay.id %}">
@@ -85,7 +85,7 @@
   <div class="card-body text-center py-4">
     <i class="bi bi-chat-dots-fill" style="font-size: 2.5rem;"></i>
     <h4 class="mt-3 mb-2">Dojave</h4>
-    <p class="mb-3">Razgovarajte s putnicima, vozačima i administratorima u stvarnom vremenu!</p>
+    <p class="mb-3">Razgovarajte s ostalima u stvarnom vremenu!</p>
     <a href="{% url 'delays:chat' %}" class="btn btn-light btn-lg">
       <i class="bi bi-chat-square-text me-2"></i>Otvori Chat
     </a>
@@ -109,7 +109,7 @@
           {{ group.line.number }}
         </span>
         {{ group.line.name }}
-        <span class="badge bg-dark ms-2">{{ group.delays|length }} kašnjenje/a</span>
+        <span class="badge bg-dark ms-2">Ukupno: {{ group.delays|length }}</span>
       </button>
     </h2>
     <div id="resolved-collapse-{{ group.line.number }}" class="accordion-collapse collapse"
@@ -127,15 +127,15 @@
               {% else %}
                 <em class="text-muted">Nije navedeno</em>
               {% endif %}
-            </p>
-            <small class="text-muted">
-              Prijavio: {{ delay.reported_by.username }} |
-              {{ delay.reported_at|date:"d.m.Y H:i" }}
-              <br>
+              <br />
               {% if delay.resolved_at %}
-              Riješeno: {{ delay.resolved_at|date:"d.m.Y H:i" }}
+                <strong>Riješeno:</strong> {{ delay.resolved_at|date:"d.m.Y H:i" }}
               {% endif %}
-            </small>
+              <br />
+              {% if user.role == 'ADMIN' or user.role == 'DRIVER' %}
+                <strong>Prijavio:</strong> {{ delay.reported_by.username }}
+              {% endif %}
+            </p>
           </div>
         </div>
         {% endfor %}

@@ -29,20 +29,13 @@ class StationForm(forms.ModelForm):
         }
 
 class AddStationToLineForm(forms.Form):
-    name = forms.CharField(max_length=100, label='Station name')
-    address = forms.CharField(max_length=200, label='Address')
-    latitude = forms.DecimalField(max_digits=9, decimal_places=6, widget=forms.NumberInput(attrs={'step': '0.000001'}))
-    longitude = forms.DecimalField(max_digits=9, decimal_places=6, widget=forms.NumberInput(attrs={'step': '0.000001'}))
+    name = forms.CharField(max_length=100, label='Naziv')
+    address = forms.CharField(max_length=200, label='Adresa (kvart)')
+    latitude = forms.DecimalField(max_digits=9, decimal_places=6, widget=forms.NumberInput(attrs={'step': '0.000001'}), label='Širina')
+    longitude = forms.DecimalField(max_digits=9, decimal_places=6, widget=forms.NumberInput(attrs={'step': '0.000001'}), label='Visina')
 
-    direction = forms.ChoiceField(choices=LineStation.Direction.choices, label='Direction')
-    order = forms.IntegerField(min_value=1, label='Order')
-
-    existing_station = forms.ModelChoiceField(
-        queryset=Station.objects.all(),
-        required=False,
-        label='Or select existing station',
-        empty_label='--- New station ---'
-    )
+    direction = forms.ChoiceField(choices=LineStation.Direction.choices, label='Smjer')
+    order = forms.IntegerField(min_value=1, label='Poredak')
 
 class RegenerateScheduleForm(forms.Form):
     line = forms.ModelChoiceField(

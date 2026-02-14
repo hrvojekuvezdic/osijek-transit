@@ -44,7 +44,7 @@ async function loadRouteForLine(lineNumber) {
 
         console.log(`✓ Polyline added to map`);
 
-        polyline.bindPopup(`<b>Line ${lineNumber}</b><br>${route.direction}`);
+        polyline.bindPopup(`<b>Linija ${lineNumber}</b><br>${route.direction}`);
 
         if (!routeLines[lineNumber]) {
           routeLines[lineNumber] = [];
@@ -132,14 +132,14 @@ function createPopupContent(vehicle) {
     <div style="text-align: center; min-width: 150px;">
       <h6 class="mb-2"><strong>🚊 ${vehicle.vehicle_id}</strong></h6>
       <div class="mb-2">
-        <span class="badge" style="background-color: #0d6efd;">Line ${vehicle.line}</span>
+        <span class="badge" style="background-color: #0d6efd;">Linija ${vehicle.line}</span>
       </div>
       <small class="text-muted">${vehicle.line_name}</small>
       <hr class="my-2">
       <div style="text-align: left;">
-        <strong>Speed:</strong> ${Math.round(vehicle.speed)} km/h<br>
-        <strong>Direction:</strong> ${vehicle.direction}<br>
-        <strong>Status:</strong> <span class="badge bg-success">${vehicle.status}</span>
+        <strong>Brzina:</strong> ${Math.round(vehicle.speed)} km/h<br>
+        <strong>Smjer:</strong> ${vehicle.direction === "OUTBOUND" ? "POLAZAK" : "DOLAZAK"}<br>
+        <strong>Status:</strong> <span class="badge bg-success">${vehicle.status === "ACTIVE" ? "AKTIVAN" : "NEAKTIVAN"}</span>
       </div>
     </div>
   `;
@@ -166,17 +166,17 @@ function updateVehicleList() {
               <h6 class="card-title mb-1">
                 🚊 ${vehicle.vehicle_id}
               </h6>
-              <span class="badge bg-primary">Line ${vehicle.line}</span>
+              <span class="badge bg-primary">Linija ${vehicle.line}</span>
             </div>
             <span class="badge bg-success speed-badge">${Math.round(vehicle.speed)} km/h</span>
           </div>
           <p class="card-text small text-muted mb-2">${vehicle.line_name}</p>
           <div class="d-flex justify-content-between align-items-center">
             <small class="text-muted">
-              <i class="bi bi-arrow-up-circle"></i> ${vehicle.direction}
+              <i class="bi bi-arrow-up-circle"></i> ${vehicle.direction === "OUTBOUND" ? "POLAZAK" : "DOLAZAK"}
             </small>
             <button class="btn btn-sm btn-outline-primary" onclick="focusVehicle('${vehicle.vehicle_id}'); event.stopPropagation();">
-              <i class="bi bi-geo-alt-fill"></i> Show
+              <i class="bi bi-geo-alt-fill"></i> Prikaži
             </button>
           </div>
         </div>

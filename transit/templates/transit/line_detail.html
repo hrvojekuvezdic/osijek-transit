@@ -75,11 +75,11 @@
       <p class="mb-1">
         <strong>{{ active_delay.delay_minutes }} minuta</strong> kašnjenja
       </p>
-      <p class="mb-1 small">{{ active_delay.description }}</p>
+      <p class="mb-1 small">Razlog: {{ active_delay.description }}</p>
       <p class="mb-0 small text-muted">
         Prijavljeno: {{ active_delay.reported_at|date:"d.m.Y H:i" }}
-        {% if active_delay.reported_by %}
-        · Prijavio: {{ active_delay.reported_by.get_full_name|default:active_delay.reported_by.username }}
+        {% if active_delay.reported_by and user.role == 'ADMIN' %}
+        - Prijavio: {{ active_delay.reported_by.get_full_name|default:active_delay.reported_by.username }}
         {% endif %}
         {% if active_delay.estimated_resolution_time %}
         <br>Procijenjeni otklon: {{ active_delay.estimated_resolution_time|date:"d.m.Y H:i" }}
@@ -93,7 +93,7 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h2 class="mb-0">Stanice</h2>
   <div class="d-flex gap-2 align-items-center">
-    <small class="text-muted">Trenutno vrijeme: {{ current_time|time:"H:i" }}</small>
+    <small class="text-muted">Vrijeme: {{ current_time|time:"H:i" }}</small>
     {% if user.is_authenticated and user.role == 'ADMIN' %}
     <a href="{% url 'transit:add_station_to_line' line.id %}" class="btn btn-sm btn-success">
       <i class="bi bi-plus-circle me-1"></i>Dodaj stanicu
@@ -105,7 +105,7 @@
 <div class="card mb-3">
   <div class="card-body">
     <form method="get" class="row g-2">
-      <div class="col-md-8">
+      <div class="col-md-4">
         <input
           type="text"
           name="search"

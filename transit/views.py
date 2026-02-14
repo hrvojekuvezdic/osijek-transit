@@ -238,6 +238,13 @@ def station_detail(request, station_id):
             station=station
         ).exists()
 
+    if weekday < 5:
+        current_day_type = 'RADNI DAN'
+    elif weekday == 5:
+        current_day_type = 'SUBOTA'
+    else:
+        current_day_type = 'NEDJELJA / BLAGDAN'
+
     context = {
         'station': station,
         'lines_data': lines_data,
@@ -247,6 +254,7 @@ def station_detail(request, station_id):
     }
 
     return render(request, 'transit/station_detail.html', context)
+
 
 @login_required
 def toggle_line_favorite(request, line_id):
@@ -269,6 +277,7 @@ def toggle_line_favorite(request, line_id):
     # this way it can be decided dynamically where to redirect back to
     return redirect(request.META.get('HTTP_REFERER', reverse('transit:line_list')))
 
+
 @login_required
 def toggle_station_favorite(request, station_id):
     station = get_object_or_404(Station, pk=station_id)
@@ -288,8 +297,10 @@ def toggle_station_favorite(request, station_id):
 
     return redirect(request.META.get('HTTP_REFERER', reverse('transit:line_list')))
 
+
 def tracking(request):
     return render(request, 'transit/tracking.html')
+
 
 def get_line_routes(request, line_number):
     try:
@@ -312,6 +323,7 @@ def get_line_routes(request, line_number):
     except Line.DoesNotExist:
         return JsonResponse({'error': 'Line not found'}, status=404)
 
+
 def info_panel(request):
     now = timezone.now()
 
@@ -331,7 +343,6 @@ def info_panel(request):
 @login_required
 def info_create(request):
     if request.user.role != CustomUser.UserRole.ADMIN:
-        messages.error(request, 'Nemate dozvolu za kreiranje obavijesti.')
         return redirect('transit:info_panel')
 
     if request.method == 'POST':
@@ -351,7 +362,6 @@ def info_create(request):
 @login_required
 def info_delete(request, info_id):
     if request.user.role != CustomUser.UserRole.ADMIN:
-        messages.error(request, 'Nemate dozvolu za brisanje obavijesti.')
         return redirect('transit:info_panel')
 
     info = get_object_or_404(InfoPanel, pk=info_id)
@@ -363,10 +373,10 @@ def info_delete(request, info_id):
 
     return redirect('transit:info_panel')
 
+
 @login_required
 def line_create(request):
     if request.user.role != CustomUser.UserRole.ADMIN:
-        messages.error(request, 'Nemate dozvolu za kreiranje linija.')
         return redirect('transit:line_list')
 
     if request.method == 'POST':
@@ -384,7 +394,6 @@ def line_create(request):
 @login_required
 def line_edit(request, line_id):
     if request.user.role != CustomUser.UserRole.ADMIN:
-        messages.error(request, 'Nemate dozvolu za uređivanje linija.')
         return redirect('transit:line_list')
 
     line = get_object_or_404(Line, pk=line_id)
@@ -404,7 +413,6 @@ def line_edit(request, line_id):
 @login_required
 def line_delete(request, line_id):
     if request.user.role != CustomUser.UserRole.ADMIN:
-        messages.error(request, 'Nemate dozvolu za brisanje linija.')
         return redirect('transit:line_list')
 
     line = get_object_or_404(Line, pk=line_id)
@@ -417,10 +425,10 @@ def line_delete(request, line_id):
 
     return redirect('transit:line_list')
 
+
 @login_required
 def add_station_to_line(request, line_id):
     if request.user.role != CustomUser.UserRole.ADMIN:
-        messages.error(request, 'Nemate dozvolu za dodavanje stanica.')
         return redirect('transit:line_detail', line_id=line_id)
 
     line = get_object_or_404(Line, pk=line_id)
@@ -490,31 +498,16 @@ def add_station_to_line(request, line_id):
     }
     return render(request, 'transit/add_station_to_line_form.html', context)
 
-@login_required
-def station_create(request):
-    if request.user.role != CustomUser.UserRole.ADMIN:
-        messages.error(request, 'Nemate dozvolu za kreiranje stanica.')
-        return redirect('transit:line_list')
-
-    if request.method == 'POST':
-        form = StationForm(request.POST)
-        if form.is_valid():
-            station = form.save()
-            messages.success(request, f'Stanica {station.name} uspješno kreirana!')
-            return redirect('transit:station_detail', station_id=station.id)
-    else:
-        form = StationForm()
-
-    return render(request, 'transit/station_form.html', {'form': form, 'action': 'create'})
-
 
 @login_required
 def station_edit(request, station_id):
     if request.user.role != CustomUser.UserRole.ADMIN:
-        messages.error(request, 'Nemate dozvolu za uređivanje stanica.')
         return redirect('transit:station_detail', station_id=station_id)
 
     station = get_object_or_404(Station, pk=station_id)
+
+    line_station = LineStation.objects.filter(station=station).select_related('line').first()
+    line = line_station.line if line_station else None
 
     if request.method == 'POST':
         form = StationForm(request.POST, instance=station)
@@ -525,13 +518,17 @@ def station_edit(request, station_id):
     else:
         form = StationForm(instance=station)
 
-    return render(request, 'transit/station_form.html', {'form': form, 'action': 'edit', 'station': station})
+    return render(request, 'transit/station_form.html', {
+        'form': form,
+        'action': 'edit',
+        'station': station,
+        'line': line
+    })
 
 
 @login_required
 def station_delete(request, station_id):
     if request.user.role != CustomUser.UserRole.ADMIN:
-        messages.error(request, 'Nemate dozvolu za brisanje stanica.')
         return redirect('transit:station_detail', station_id=station_id)
 
     station = get_object_or_404(Station, pk=station_id)
@@ -569,10 +566,10 @@ def station_delete(request, station_id):
 
     return redirect('transit:station_detail', station_id=station_id)
 
+
 @login_required
 def regenerate_schedules(request, station_id):
     if request.user.role != CustomUser.UserRole.ADMIN:
-        messages.error(request, 'Nemate dozvolu za regeneriranje rasporeda.')
         return redirect('transit:station_detail', station_id=station_id)
 
     station = get_object_or_404(Station, pk=station_id)

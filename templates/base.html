@@ -62,11 +62,12 @@
                 <li class="nav-item dropdown">
                   <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" 
                      data-bs-toggle="dropdown" aria-expanded="false">
-                    {{ user.username }}
-                    {% if user.role == 'DRIVER' %}
-                    <span class="badge bg-warning text-dark ms-1">Vozač</span>
-                    {% elif user.role == 'ADMIN' %}
-                    <span class="badge bg-danger ms-1">Admin</span>
+                    {% if user.role == 'PASSENGER' %}
+                      {{ user.username }}
+                    {% elif user.role == 'DRIVER' %}
+                    <span class="badge bg-warning text-dark ms-1">{{ user.username }}</span>
+                      {% elif user.role == 'ADMIN' %}
+                    <span class="badge bg-danger ms-1">{{ user.username }}</span>
                     {% endif %}
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">

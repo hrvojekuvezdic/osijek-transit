@@ -22,49 +22,54 @@
     <form method="post">
       {% csrf_token %}
 
-      <h5 class="mb-3">Odaberi postojeću ili kreiraj novu stanicu</h5>
-
-      <div class="mb-3">
-        <label for="{{ form.existing_station.id_for_label }}">{{ form.existing_station.label }}</label>
-        {{ form.existing_station }}
-      </div>
-
-      <hr>
-      <h5 class="mb-3">Nova stanica</h5>
+      <h5 class="mb-3">Podaci o stanici</h5>
 
       <div class="mb-3">
         <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
         {{ form.name }}
+        {% if form.name.errors %}
+          <div class="text-danger">{{ form.name.errors }}</div>
+        {% endif %}
       </div>
 
       <div class="mb-3">
         <label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
         {{ form.address }}
+        {% if form.address.errors %}
+          <div class="text-danger">{{ form.address.errors }}</div>
+        {% endif %}
       </div>
 
-      <div class="row">
-        <div class="col-md-6 mb-3">
+      <div class="col-md-6 mb-3">
           <label for="{{ form.latitude.id_for_label }}">{{ form.latitude.label }}</label>
           {{ form.latitude }}
-        </div>
-        <div class="col-md-6 mb-3">
-          <label for="{{ form.longitude.id_for_label }}">{{ form.longitude.label }}</label>
-          {{ form.longitude }}
-        </div>
+          {% if form.latitude.errors %}
+            <div class="text-danger">{{ form.latitude.errors }}</div>
+          {% endif %}
       </div>
 
-      <hr>
-      <h5 class="mb-3">Pozicija na liniji</h5>
+      <div class="col-md-6 mb-3">
+          <label for="{{ form.longitude.id_for_label }}">{{ form.longitude.label }}</label>
+          {{ form.longitude }}
+          {% if form.longitude.errors %}
+            <div class="text-danger">{{ form.longitude.errors }}</div>
+          {% endif %}
+      </div>
 
-      <div class="row">
-        <div class="col-md-6 mb-3">
+      <div class="col-md-6 mb-3">
           <label for="{{ form.direction.id_for_label }}">{{ form.direction.label }}</label>
           {{ form.direction }}
-        </div>
-        <div class="col-md-6 mb-3">
+          {% if form.direction.errors %}
+            <div class="text-danger">{{ form.direction.errors }}</div>
+          {% endif %}
+      </div>
+
+      <div class="col-md-6 mb-3">
           <label for="{{ form.order.id_for_label }}">{{ form.order.label }}</label>
           {{ form.order }}
-        </div>
+          {% if form.order.errors %}
+            <div class="text-danger">{{ form.order.errors }}</div>
+          {% endif %}
       </div>
 
       <div class="d-flex gap-2">

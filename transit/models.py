@@ -3,10 +3,10 @@ from accounts.models import CustomUser
 from django.utils import timezone
 
 class Line(models.Model):
-    number = models.CharField(max_length=10, unique=True)
-    name = models.CharField(max_length=100)
-    color = models.CharField(max_length=7, default='#000000')
-    is_active = models.BooleanField(default=True)
+    number = models.CharField(max_length=10, unique=True, verbose_name='Broj')
+    name = models.CharField(max_length=100, verbose_name='Naziv')
+    color = models.CharField(max_length=7, default='#000000', verbose_name='Boja')
+    is_active = models.BooleanField(default=True, verbose_name='Aktivna?')
 
     @property
     def has_active_delays(self):
@@ -26,11 +26,12 @@ class Line(models.Model):
     def __str__(self):
         return f"Linija {self.number} - {self.name}"
 
+
 class Station(models.Model):
-    name = models.CharField(max_length=100)
-    latitude = models.DecimalField(max_digits=9, decimal_places=6)
-    longitude = models.DecimalField(max_digits=9, decimal_places=6)
-    address = models.CharField(max_length=200)
+    name = models.CharField(max_length=100, verbose_name='Ime')
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, verbose_name='Širina')
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, verbose_name='Visina')
+    address = models.CharField(max_length=200, verbose_name='Adresa (kvart)')
 
     class Meta:
         ordering = ['name']
@@ -38,19 +39,16 @@ class Station(models.Model):
     def __str__(self):
         return f"{self.name} - {self.address}"
 
-# Previously, there were only Line and Station models, but to work with directions 
-# there would need to be two stations for one physical station (one for each direction).
-# Another problem is ordering of stations if they are duplicated. LineStation model solves
-# both problems.
+
 class LineStation(models.Model):
     class Direction(models.TextChoices):
         OUTBOUND = 'OUTBOUND', 'Polazak'
         INBOUND = 'INBOUND', 'Dolazak'
 
-    line = models.ForeignKey(Line, on_delete=models.CASCADE)
-    station = models.ForeignKey(Station, on_delete=models.CASCADE)
-    direction = models.CharField(max_length=10, choices=Direction.choices)
-    order = models.PositiveIntegerField()
+    line = models.ForeignKey(Line, on_delete=models.CASCADE, verbose_name='Linija')
+    station = models.ForeignKey(Station, on_delete=models.CASCADE, verbose_name='Stanica')
+    direction = models.CharField(max_length=10, choices=Direction.choices, verbose_name='Smjer')
+    order = models.PositiveIntegerField(verbose_name='Poredak')
 
     class Meta:
         ordering = ['line', 'direction', 'order']
@@ -58,6 +56,7 @@ class LineStation(models.Model):
 
     def __str__(self):
         return f"{self.line.number} - {self.station.name} ({self.get_direction_display()}) #{self.order}"
+
 
 class Schedule(models.Model):
     DAY_TYPE_CHOICES = [
@@ -75,6 +74,7 @@ class Schedule(models.Model):
 
     def __str__(self):
         return f"{self.line_station.line.number} - {self.line_station.station.name} - {self.arrival_time} ({self.get_day_type_display()})"
+
 
 class FavoriteLine(models.Model):
     user = models.ForeignKey(
@@ -94,6 +94,7 @@ class FavoriteLine(models.Model):
     def __str__(self):
         return f"{self.user.username} - {self.line.name}"
 
+
 class FavoriteStation(models.Model):
     user = models.ForeignKey(
         CustomUser,
@@ -111,6 +112,7 @@ class FavoriteStation(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.station.name}"
+
 
 class Route(models.Model):
     DIRECTION_CHOICES = [
@@ -164,6 +166,7 @@ class Vehicle(models.Model):
 
     def __str__(self):
         return f"{self.vehicle_id} - Line {self.line.number}"
+
 
 class InfoPanel(models.Model):
     PRIORITY_CHOICES = [

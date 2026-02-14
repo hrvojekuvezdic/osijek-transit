@@ -14,7 +14,6 @@ urlpatterns = [
 
     # stations
     path('station/<int:station_id>/', views.station_detail, name='station_detail'),
-    path('station/create/', views.station_create, name='station_create'),
     path('<int:line_id>/add-station/', views.add_station_to_line, name='add_station_to_line'),
     path('station/<int:station_id>/edit/', views.station_edit, name='station_edit'),
     path('station/<int:station_id>/delete/', views.station_delete, name='station_delete'),
