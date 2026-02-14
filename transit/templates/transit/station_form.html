@@ -1,71 +1,54 @@
 {% extends 'base.html' %}
-{% block title %}Uredi stanicu{% endblock %}
+{% block title %}Uredi stanicu - Osijek Transit{% endblock %}
+
 {% block content %}
 
-<nav aria-label="breadcrumb">
-  <ol class="breadcrumb">
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb bg-white rounded-3 p-3 shadow-sm">
     <li class="breadcrumb-item">
-      <a href="{% url 'transit:line_list' %}">Linije</a>
+      <a href="{% url 'home:home' %}" class="text-decoration-none" style="color: #1e40af;">
+        <i class="bi bi-house-door me-1"></i>Početna
+      </a>
+    </li>
+    <li class="breadcrumb-item">
+      <a href="{% url 'transit:line_list' %}" class="text-decoration-none" style="color: #1e40af;">Linije</a>
     </li>
     {% if line %}
     <li class="breadcrumb-item">
-      <a href="{% url 'transit:line_detail' line.id %}">{{ line.number }}</a>
+      <a href="{% url 'transit:line_detail' line.id %}" class="text-decoration-none" style="color: #1e40af;">{{ line.number }}</a>
     </li>
     {% endif %}
     <li class="breadcrumb-item">
-      <a href="{% url 'transit:station_detail' station.id %}">{{ station.name }}</a>
+      <a href="{% url 'transit:station_detail' station.id %}" class="text-decoration-none" style="color: #1e40af;">{{ station.name }}</a>
     </li>
-    <li class="breadcrumb-item active">Uredi</li>
+    <li class="breadcrumb-item active" aria-current="page">Uredi</li>
   </ol>
 </nav>
 
-<div class="card">
-  <div class="card-header">
-    <h3>Uredi stanicu {{ station.name }}</h3>
+<div class="card shadow-sm border-0 rounded-4" style="border-left: 4px solid #1e40af;">
+  <div class="card-header bg-white border-bottom py-4">
+    <h3 class="mb-0 fw-bold" style="color: #1e40af;">
+      <i class="bi bi-pencil me-2"></i>Uredi stanicu {{ station.name }}
+    </h3>
   </div>
-  <div class="card-body">
+  <div class="card-body p-4">
     <form method="post">
       {% csrf_token %}
 
-      <div class="mb-3">
-        <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
-        {{ form.name }}
-        {% if form.name.errors %}
-          <div class="text-danger">{{ form.name.errors }}</div>
-        {% endif %}
-      </div>
-
-      <div class="mb-3">
-        <label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
-        {{ form.address }}
-        {% if form.address.errors %}
-          <div class="text-danger">{{ form.address.errors }}</div>
-        {% endif %}
-      </div>
-
       <div class="row">
-        <div class="col-md-6 mb-3">
-          <label for="{{ form.latitude.id_for_label }}">{{ form.latitude.label }}</label>
-          {{ form.latitude }}
-          {% if form.latitude.errors %}
-            <div class="text-danger">{{ form.latitude.errors }}</div>
-          {% endif %}
-        </div>
-        <div class="col-md-6 mb-3">
-          <label for="{{ form.longitude.id_for_label }}">{{ form.longitude.label }}</label>
-          {{ form.longitude }}
-          {% if form.longitude.errors %}
-            <div class="text-danger">{{ form.longitude.errors }}</div>
-          {% endif %}
+        <div class="col-12">
+          {{ form.as_p }}
         </div>
       </div>
+
+      <hr class="my-4">
 
       <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="btn btn-lg px-4 text-white shadow-sm hover-lift" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
           <i class="bi bi-check-circle me-2"></i>Spremi izmjene
         </button>
-        <a href="{% url 'transit:station_detail' station.id %}" class="btn btn-secondary">
-          Odustani
+        <a href="{% url 'transit:station_detail' station.id %}" class="btn btn-outline-secondary btn-lg px-4">
+          <i class="bi bi-x-circle me-2"></i>Odustani
         </a>
       </div>
     </form>
