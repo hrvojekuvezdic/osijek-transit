@@ -1,54 +1,80 @@
 {% extends 'base.html' %}
-{% block title %}Info Panel{% endblock %}
+{% block title %}Info Panel - Osijek Transit{% endblock %}
+
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h1>Info Panel</h1>
-  {% if user.is_authenticated and user.role == 'ADMIN' %}
-  <a href="{% url 'transit:info_create' %}" class="btn btn-primary">
-    <i class="bi bi-plus-circle me-2"></i>Nova obavijest
-  </a>
-  {% endif %}
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb bg-white rounded-3 p-3 shadow-sm">
+    <li class="breadcrumb-item">
+      <a href="{% url 'home:home' %}" class="text-decoration-none" style="color: #1e40af;">
+        <i class="bi bi-house-door me-1"></i>Početna
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">Info Panel</li>
+  </ol>
+</nav>
+
+<div class="card border-0 shadow-lg rounded-4 mb-4" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <h1 class="mb-0 text-white">
+        <i class="bi bi-info-circle-fill me-2"></i>Info Panel
+      </h1>
+      {% if user.is_authenticated and user.role == 'ADMIN' %}
+      <a href="{% url 'transit:info_create' %}" class="btn btn-light btn-lg px-4 shadow-sm hover-lift" style="transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+        <i class="bi bi-plus-circle me-2"></i>Nova obavijest
+      </a>
+      {% endif %}
+    </div>
+  </div>
 </div>
 
 {% if infos %}
-<div class="row">
+<div class="row g-4">
   {% for info in infos %}
-  <div class="col-md-6 mb-3">
-    <div class="card h-100 border-{% if info.priority == 'HIGH' %}danger{% elif info.priority == 'MEDIUM' %}warning{% else %}info{% endif %}">
-      <div class="card-header bg-{% if info.priority == 'HIGH' %}danger{% elif info.priority == 'MEDIUM' %}warning{% else %}info{% endif %} text-{% if info.priority == 'HIGH' or info.priority == 'MEDIUM' %}dark{% else %}white{% endif %}">
-        <div class="d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">{{ info.title }}</h5>
-          <span class="badge bg-dark">{{ info.get_info_type_display }}</span>
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100 border-0 shadow-sm rounded-4 hover-lift" style="border-left: 4px solid #1e40af; cursor: default;">
+      <div class="card-header border-bottom py-3" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <h5 class="mb-0 text-white fw-bold">{{ info.title }}</h5>
+          <span class="badge bg-info px-2 py-1">
+            {{ info.get_info_type_display }}
+          </span>
         </div>
       </div>
-      <div class="card-body">
-        <p class="card-text">{{ info.description }}</p>
+      <div class="card-body p-4">
+        <p class="card-text mb-3">{{ info.description }}</p>
 
         {% if info.line %}
-        <p class="mb-1">
-          <strong>Linija:</strong>
-          <span class="badge bg-primary" style="background-color: {{ info.line.color }} !important;">
-            {{ info.line.number }}
-          </span>
-          {{ info.line.name }}
-        </p>
+        <div class="mb-3 pb-3 border-bottom">
+          <small class="text-muted text-uppercase fw-semibold d-block mb-2" style="font-size: 0.7rem; letter-spacing: 0.05em;">Linija</small>
+          <div>
+            <span class="badge text-white px-3 py-2" style="background-color: {{ info.line.color }};">
+              {{ info.line.number }}
+            </span>
+            <span class="ms-2">{{ info.line.name }}</span>
+          </div>
+        </div>
         {% endif %}
 
-        <small class="text-muted">
-          <i class="bi bi-calendar me-1"></i>
-          {{ info.start_date|date:"d.m.Y H:i" }}
-          {% if info.end_date %}
-          - {{ info.end_date|date:"d.m.Y H:i" }}
-          {% endif %}
-        </small>
+        <div>
+          <small class="text-muted">
+            <i class="bi bi-calendar-event me-1"></i>
+            {{ info.start_date|date:"d.m.Y H:i" }}
+            {% if info.end_date %}
+            <br>
+            <i class="bi bi-calendar-x me-1"></i>
+            {{ info.end_date|date:"d.m.Y H:i" }}
+            {% endif %}
+          </small>
+        </div>
       </div>
       {% if user.is_authenticated and user.role == 'ADMIN' %}
-      <div class="card-footer">
+      <div class="card-footer bg-white border-top py-3">
         <form method="post" action="{% url 'transit:info_delete' info.id %}" class="d-inline">
           {% csrf_token %}
-          <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Sigurno želite obrisati ovu obavijest?')">
-            <i class="bi bi-trash me-1"></i>Obriši
+          <button type="submit" class="btn btn-danger w-100 hover-lift" onclick="return confirm('Sigurno želite obrisati ovu obavijest?')" style="transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+            <i class="bi bi-trash me-2"></i>Obriši
           </button>
         </form>
       </div>
@@ -58,9 +84,19 @@
   {% endfor %}
 </div>
 {% else %}
-<div class="alert alert-info">
-  <h5 class="alert-heading">Nema aktivnih obavijesti</h5>
-  <p class="mb-0">Trenutno nema obavijesti za prikaz.</p>
+<div class="card border-0 shadow-sm rounded-4" style="background-color: #e0f2fe; border-left: 4px solid #0ea5e9;">
+  <div class="card-body p-5 text-center">
+    <i class="bi bi-info-circle text-info" style="font-size: 4rem; opacity: 0.5;"></i>
+    <h4 class="fw-bold mt-4 mb-2">Nema aktivnih obavijesti</h4>
+    <p class="text-muted mb-0">Trenutno nema obavijesti za prikaz.</p>
+    {% if user.is_authenticated and user.role == 'ADMIN' %}
+    <div class="mt-4">
+      <a href="{% url 'transit:info_create' %}" class="btn btn-lg px-5 text-white shadow-sm hover-lift" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+        <i class="bi bi-plus-circle me-2"></i>Dodaj prvu obavijest
+      </a>
+    </div>
+    {% endif %}
+  </div>
 </div>
 {% endif %}
 

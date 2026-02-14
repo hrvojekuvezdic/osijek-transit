@@ -1,90 +1,46 @@
 {% extends 'base.html' %}
-{% block title %}Nova obavijest{% endblock %}
+{% block title %}Nova obavijest - Osijek Transit{% endblock %}
+
 {% block content %}
 
-<nav aria-label="breadcrumb">
-  <ol class="breadcrumb">
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb bg-white rounded-3 p-3 shadow-sm">
     <li class="breadcrumb-item">
-      <a href="{% url 'transit:info_panel' %}">Info Panel</a>
+      <a href="{% url 'home:home' %}" class="text-decoration-none" style="color: #1e40af;">
+        <i class="bi bi-house-door me-1"></i>Početna
+      </a>
     </li>
-    <li class="breadcrumb-item active">Nova obavijest</li>
+    <li class="breadcrumb-item">
+      <a href="{% url 'transit:info_panel' %}" class="text-decoration-none" style="color: #1e40af;">Info Panel</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">Nova obavijest</li>
   </ol>
 </nav>
 
-<div class="card">
-  <div class="card-header">
-    <h3>Nova obavijest</h3>
+<div class="card shadow-sm border-0 rounded-4" style="border-left: 4px solid #1e40af;">
+  <div class="card-header bg-white border-bottom py-4">
+    <h3 class="mb-0 fw-bold" style="color: #1e40af;">
+      <i class="bi bi-plus-circle me-2"></i>Nova obavijest
+    </h3>
   </div>
-  <div class="card-body">
+  <div class="card-body p-4">
     <form method="post">
       {% csrf_token %}
 
-      <div class="mb-3">
-        <label for="{{ form.title.id_for_label }}" class="form-label">Naslov</label>
-        {{ form.title }}
-        {% if form.title.errors %}
-          <div class="text-danger">{{ form.title.errors }}</div>
-        {% endif %}
-      </div>
-
-      <div class="mb-3">
-        <label for="{{ form.description.id_for_label }}" class="form-label">Opis</label>
-        {{ form.description }}
-        {% if form.description.errors %}
-          <div class="text-danger">{{ form.description.errors }}</div>
-        {% endif %}
-      </div>
-
       <div class="row">
-        <div class="col-md-6 mb-3">
-          <label for="{{ form.info_type.id_for_label }}" class="form-label">Tip</label>
-          {{ form.info_type }}
-          {% if form.info_type.errors %}
-            <div class="text-danger">{{ form.info_type.errors }}</div>
-          {% endif %}
-        </div>
-
-        <div class="col-md-6 mb-3">
-          <label for="{{ form.priority.id_for_label }}" class="form-label">Prioritet</label>
-          {{ form.priority }}
-          {% if form.priority.errors %}
-            <div class="text-danger">{{ form.priority.errors }}</div>
-          {% endif %}
+        <div class="col-12">
+          {{ form.as_p }}
         </div>
       </div>
 
-      <div class="mb-3">
-        <label for="{{ form.line.id_for_label }}" class="form-label">Linija (opciono)</label>
-        {{ form.line }}
-        {% if form.line.errors %}
-          <div class="text-danger">{{ form.line.errors }}</div>
-        {% endif %}
-      </div>
-
-      <div class="row">
-        <div class="col-md-6 mb-3">
-          <label for="{{ form.start_date.id_for_label }}" class="form-label">Početak</label>
-          {{ form.start_date }}
-          {% if form.start_date.errors %}
-            <div class="text-danger">{{ form.start_date.errors }}</div>
-          {% endif %}
-        </div>
-
-        <div class="col-md-6 mb-3">
-          <label for="{{ form.end_date.id_for_label }}" class="form-label">Kraj (opciono)</label>
-          {{ form.end_date }}
-          {% if form.end_date.errors %}
-            <div class="text-danger">{{ form.end_date.errors }}</div>
-          {% endif %}
-        </div>
-      </div>
+      <hr class="my-4">
 
       <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="btn btn-lg px-4 text-white shadow-sm hover-lift" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
           <i class="bi bi-check-circle me-2"></i>Spremi
         </button>
-        <a href="{% url 'transit:info_panel' %}" class="btn btn-secondary">
-          Odustani
+        <a href="{% url 'transit:info_panel' %}" class="btn btn-outline-secondary btn-lg px-4">
+          <i class="bi bi-x-circle me-2"></i>Odustani
         </a>
       </div>
     </form>
