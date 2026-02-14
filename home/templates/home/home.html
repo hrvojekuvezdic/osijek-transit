@@ -2,189 +2,258 @@
 {% block title %}Početna - Osijek Transit{% endblock %}
 
 {% block content %}
-<div class="bg-primary text-white p-5 rounded mb-4">
-  <h1 class="display-4">Osijek Transit</h1>
-  <p class="lead">Sve o gradskom prijevozu na jednom mjestu!</p>
-  <div class="row text-center mt-4">
-    <div class="col-md-4">
-      <h3>{{ total_lines }}</h3>
-      <p>Aktivnih linija</p>
+<div class="card border-0 shadow-lg text-center rounded-4 mb-5" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+  <div class="card-body p-5">
+    <div class="col-md-8 mx-auto">
+      <h1 class="display-3 fw-bold mb-3 text-white">Osijek Transit</h1>
+      <p class="fs-5 mb-4 text-white opacity-75">Sve o gradskom prijevozu na jednom mjestu!</p>
     </div>
-    <div class="col-md-4">
-      <h3>{{ total_stations }}</h3>
-      <p>Stanica</p>
-    </div>
-    <div class="col-md-4">
-      <h3 class="{% if active_delays_count > 0 %}text-warning{% else %}text-success{% endif %}">
-        {{ active_delays_count }}
-      </h3>
-      <p>Aktivnih kašnjenja</p>
+
+    <div class="row g-4 mt-3">
+      <div class="col-md-4">
+        <div class="bg-white bg-opacity-25 rounded-4 p-4 border border-white border-opacity-50">
+          <h2 class="display-4 fw-bold mb-2 text-white">{{ total_lines }}</h2>
+          <p class="mb-0 text-white opacity-75">Aktivnih linija</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bg-white bg-opacity-25 rounded-4 p-4 border border-white border-opacity-50">
+          <h2 class="display-4 fw-bold mb-2 text-white">{{ total_stations }}</h2>
+          <p class="mb-0 text-white opacity-75">Stanica</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bg-white bg-opacity-25 rounded-4 p-4 border border-white border-opacity-50">
+          <h2 class="display-4 fw-bold mb-2 text-white">
+            {{ active_delays_count }}
+          </h2>
+          <p class="mb-0 text-white opacity-75">Aktivnih kašnjenja</p>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
 {% if user.is_authenticated and user.role in 'DRIVER,ADMIN' %}
-<div class="alert alert-info d-flex justify-content-between align-items-center mb-4">
-  <div>
-    <i class="bi bi-exclamation-circle-fill me-2"></i>
-    <strong>Prijavite kašnjenje ili problem na liniji</strong>
+<div class="border-0 shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-center mb-5 p-4 rounded-4" style="background-color: #f59e0b;">
+  <div class="d-flex align-items-center mb-3 mb-md-0 text-white">
+    <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+    <div>
+      <h5 class="mb-1 fw-bold text-white">Prijavite kašnjenje</h5>
+      <small class="text-white opacity-75">Obavijestite putnike o problemu na liniji</small>
+    </div>
   </div>
-  <a href="{% url 'delays:create' %}" class="btn btn-warning btn-lg">
+  <a href="{% url 'delays:create' %}" class="btn btn-light btn-lg shadow-sm">
     <i class="bi bi-plus-circle me-2"></i>Prijavi kašnjenje
   </a>
 </div>
 {% endif %}
 
 {% if user.is_authenticated and favorite_stations %}
-<div class="mb-4">
-  <h2 class="mb-3">Stanice favoriti:</h2>
-  <div class="row">
-    {% for station_data in favorite_stations %}
-    <div class="col-md-6 mb-3">
-      <div class="card">
-        <div class="card-header">
-          <h5 class="mb-0">
-            <a href="{% url 'transit:station_detail' station_data.station.pk %}" class="text-decoration-none">
-              {{ station_data.station.name }}
-            </a>
-          </h5>
-          <small class="text-muted">{{ station_data.station.address }}</small>
-        </div>
-        <div class="card-body">
-          {% for line_data in station_data.lines %}
-          <div class="mb-3">
-            <h6>
-              <span class="badge bg-primary" style="background-color: {{ line_data.line.color }} !important;">
-                {{ line_data.line.number }}
-              </span>
-              {{ line_data.line.name }}
-            </h6>
-
-            <div class="row">
-              {% if line_data.outbound %}
-              <div class="col-6">
-                <small class="text-muted">Polazak:</small>
-                <div class="d-flex flex-column gap-1">
-                  {% for arrival in line_data.outbound %}
-                    {% if arrival.delay_minutes > 0 %}
-                    <span class="badge bg-warning text-dark">{{ arrival.arrival_time|time:"H:i" }} (+{{ arrival.delay_minutes }}min)</span>
-                    {% else %}
-                    <span class="badge bg-success">{{ arrival.arrival_time|time:"H:i" }}</span>
-                    {% endif %}
-                  {% endfor %}
-                </div>
-              </div>
-              {% endif %}
-
-              {% if line_data.inbound %}
-              <div class="col-6">
-                <small class="text-muted">Dolazak:</small>
-                <div class="d-flex flex-column gap-1">
-                  {% for arrival in line_data.inbound %}
-                    {% if arrival.delay_minutes > 0 %}
-                    <span class="badge bg-warning text-dark">{{ arrival.arrival_time|time:"H:i" }} (+{{ arrival.delay_minutes }}min)</span>
-                    {% else %}
-                    <span class="badge bg-info">{{ arrival.arrival_time|time:"H:i" }}</span>
-                    {% endif %}
-                  {% endfor %}
-                </div>
-              </div>
-              {% endif %}
-            </div>
-          </div>
-          {% if not forloop.last %}<hr>{% endif %}
-          {% endfor %}
-        </div>
-      </div>
-    </div>
-    {% endfor %}
+<div class="mb-5">
+  <div class="d-flex align-items-center mb-4">
+    <h2 class="mb-0 fw-bold" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Omiljene stanice</h2>
   </div>
-</div>
-{% endif %}
-
-{% if user.is_authenticated and favorite_lines %}
-<div class="mb-4">
-  <h2 class="mb-3">Linije favoriti:</h2>
-  <div class="row">
-    {% for line_data in favorite_lines %}
-    <div class="col-md-6 mb-3">
-      <div class="card h-100">
-        <div class="card-header d-flex justify-content-between align-items-center">
-          <div>
-            <span class="badge bg-primary" style="background-color: {{ line_data.line.color }} !important; font-size: 1.2rem;">
-              {{ line_data.line.number }}
-            </span>
-            <strong class="ms-2">{{ line_data.line.name }}</strong>
-          </div>
-          <small class="text-muted">{{ line_data.total_stations }} stanica</small>
-        </div>
-        <div class="card-body">
-          {% if line_data.active_delay %}
-          <div class="alert alert-warning py-2 mb-3">
-            <small>
-              <i class="bi bi-exclamation-triangle me-1"></i>
-              <strong>+{{ line_data.active_delay.delay_minutes }} min</strong> kašnjenja
+  <div class="row g-4">
+    {% for station_data in favorite_stations %}
+    <div class="col-md-6 col-lg-4">
+      <a href="{% url 'transit:station_detail' station_data.station.pk %}" class="text-decoration-none">
+        <div class="card shadow-sm h-100 hover-lift" style="border-left: 4px solid #1e40af; cursor: pointer;">
+          <div class="card-header border-bottom py-3">
+            <h5 class="mb-1 fw-bold" style="color: #1e40af;">
+              {{ station_data.station.name }}
+            </h5>
+            <small class="text-muted">
+              <i class="bi bi-geo-alt me-1"></i>{{ station_data.station.address }}
             </small>
           </div>
-          {% endif %}
+          <div class="card-body">
+            {% for line_data in station_data.lines %}
+            <div class="mb-4">
+              <div class="d-flex align-items-center mb-3">
+                <span class="badge fs-6 px-3 py-2 me-2 shadow-sm" style="background-color: {{ line_data.line.color }};">
+                  {{ line_data.line.number }}
+                </span>
+                <span class="fw-semibold text-dark">{{ line_data.line.name }}</span>
+              </div>
+
+              <div class="row g-3">
+                {% if line_data.outbound %}
+                <div class="col-6">
+                  <div class="bg-light rounded-3 p-3">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                      <small class="text-muted fw-semibold d-flex align-items-center gap-1">
+                        <i class="bi bi-arrow-right-circle"></i>
+                        Polazak
+                      </small>
+                    </div>
+                    {% with arrival=line_data.outbound|first %}
+                      <div class="d-flex align-items-center justify-content-between">
+                        <span class="badge px-3 py-2 fs-6 text-white" style="background-color: {% if arrival.delay_minutes > 0 %}#f59e0b{% else %}#10b981{% endif %};">
+                          {{ arrival.arrival_time|time:"H:i" }}
+                        </span>
+                        {% if arrival.delay_minutes > 0 %}
+                        <small class="fw-bold" style="color: #f59e0b;">+{{ arrival.delay_minutes }}min</small>
+                        {% endif %}
+                      </div>
+                    {% endwith %}
+                  </div>
+                </div>
+                {% endif %}
+
+                {% if line_data.inbound %}
+                <div class="col-6">
+                  <div class="bg-light rounded-3 p-3">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                      <small class="text-muted fw-semibold d-flex align-items-center gap-1">
+                        <i class="bi bi-arrow-left-circle"></i>
+                        Dolazak
+                      </small>
+                    </div>
+                    {% with arrival=line_data.inbound|first %}
+                      <div class="d-flex align-items-center justify-content-between">
+                        <span class="badge px-3 py-2 fs-6 text-white" style="background-color: {% if arrival.delay_minutes > 0 %}#f59e0b{% else %}#0ea5e9{% endif %};">
+                          {{ arrival.arrival_time|time:"H:i" }}
+                        </span>
+                        {% if arrival.delay_minutes > 0 %}
+                        <small class="fw-bold" style="color: #f59e0b;">+{{ arrival.delay_minutes }}min</small>
+                        {% endif %}
+                      </div>
+                    {% endwith %}
+                  </div>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+            {% if not forloop.last %}<hr class="my-3">{% endif %}
+            {% endfor %}
+          </div>
         </div>
-        <div class="card-footer text-center">
-          <a href="{% url 'transit:line_detail' line_data.line.pk %}" class="btn btn-sm btn-outline-primary">
-            Vidi cijelu rutu →
-          </a>
-        </div>
-      </div>
+      </a>
     </div>
     {% endfor %}
   </div>
 </div>
 {% endif %}
 
-<div class="row mb-4">
-  <div class="col-md-6 mb-3">
-    <div class="card h-100">
-      <div class="card-body text-center">
-        <h3 class="card-title">Linije</h3>
-        <p class="card-text">Pogledaj sve dostupne linije i rasporede</p>
-        <a href="{% url 'transit:line_list' %}" class="btn btn-primary">Sve linije</a>
-      </div>
-    </div>
+
+{% if user.is_authenticated and favorite_lines %}
+<div class="mb-5">
+  <div class="d-flex align-items-center mb-4">
+    <h2 class="mb-0 fw-bold" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Omiljene linije</h2>
   </div>
-  <div class="col-md-6 mb-3">
-    <div class="card h-100">
-      <div class="card-body text-center">
-        <h3 class="card-title">Kašnjenja</h3>
-        <p class="card-text">Provjeri trenutna kašnjenja</p>
-        <a href="{% url 'delays:list' %}" class="btn btn-warning">Sva kašnjenja</a>
-      </div>
+  <div class="row g-4">
+    {% for line_data in favorite_lines %}
+    <div class="col-md-6 col-lg-4">
+      <a href="{% url 'transit:line_detail' line_data.line.pk %}" class="text-decoration-none">
+        <div class="card shadow-sm h-100 hover-lift d-flex flex-column" style="border-left: 4px solid #1e40af; cursor: pointer;">
+          <div class="card-header border-bottom py-2">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge px-2 py-1 shadow-sm" style="background-color: {{ line_data.line.color }}; font-size: 0.875rem;">
+                {{ line_data.line.number }}
+              </span>
+              <span class="fw-bold" style="color: #1e40af; font-size: 0.95rem;">{{ line_data.line.name }}</span>
+            </div>
+            <small class="text-muted" style="font-size: 0.8rem;">
+              <i class="bi bi-signpost-2 me-1"></i>{{ line_data.total_stations }} stanica
+            </small>
+          </div>
+          <div class="card-body py-2 flex-grow-1 d-flex align-items-center">
+            {% if line_data.active_delay %}
+            <div class="border-0 shadow-sm py-2 px-3 mb-0 w-100 rounded-3 text-white" style="background-color: #f59e0b;">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              <strong>+{{ line_data.active_delay.delay_minutes }} min</strong> kašnjenja
+            </div>
+            {% else %}
+            <div class="text-center py-2 w-100">
+              <i class="bi bi-check-circle fs-2 text-success"></i>
+              <p class="mb-0 mt-1 small text-muted fw-medium">Bez kašnjenja</p>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </a>
     </div>
+    {% endfor %}
   </div>
 </div>
+{% endif %}
+
 
 {% if recent_delays %}
-<div class="mb-4">
-  <h2 class="mb-3">Najnovija kašnjenja</h2>
-  <div class="row">
+<div class="mb-5">
+  <div class="d-flex align-items-center mb-4">
+    <h2 class="mb-0 fw-bold" style="color: #f59e0b;">Najnovija kašnjenja</h2>
+  </div>
+  <div class="row g-4">
     {% for delay in recent_delays %}
-    <div class="col-md-4 mb-3">
-      <div class="card border-warning">
-        <div class="card-body">
-          <h5 class="card-title"><a href="{% url 'transit:line_detail' delay.line.number %}">[Linija {{ delay.line.number }}]</a> </h5>
-          <h5 class="card-title">{{ delay.line.name }}</h5>
-          <p class="card-text">
-            <strong>{{ delay.delay_minutes }} min</strong><br />
-            <small class="text-muted">{{ delay.get_delay_type_display }}</small>
-          </p>
-          <small class="text-muted">{{ delay.reported_at|timesince }} prije</small>
+    <div class="col-md-6 col-lg-4">
+      <div class="card shadow-sm hover-lift" style="border-left: 4px solid #f59e0b;">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <a href="{% url 'transit:line_detail' delay.line.number %}" class="text-decoration-none">
+              <h5 class="fw-bold mb-1">Linija {{ delay.line.number }}</h5>
+              <p class="text-muted mb-0">{{ delay.line.name }}</p>
+            </a>
+            <span class="badge text-white fs-6 px-3 py-2 shadow-sm" style="background-color: #f59e0b;">
+              +{{ delay.delay_minutes }} min
+            </span>
+          </div>
+          <div class="bg-light rounded-3 p-3">
+            <small class="text-muted d-block mb-1">Razlog</small>
+            <small class="fw-semibold">{{ delay.get_delay_type_display }}</small>
+          </div>
+          <small class="text-muted d-block mt-3">
+            <i class="bi bi-clock me-1"></i>{{ delay.reported_at|timesince }} prije
+          </small>
         </div>
       </div>
     </div>
     {% endfor %}
   </div>
-  <div class="text-center">
-    <a href="{% url 'delays:list' %}" class="btn btn-outline-warning">Vidi sva kašnjenja</a>
+  <div class="text-center mt-4">
+    <a href="{% url 'delays:list' %}" class="btn btn-lg px-5 shadow-sm text-white" style="background-color: #f59e0b; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 8px 20px rgba(245, 158, 11, 0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='';">
+      Vidi sva kašnjenja
+    </a>
   </div>
 </div>
 {% endif %}
+
+<div class="row g-4 mb-5">
+  <div class="col-md-6">
+    <a href="{% url 'transit:line_list' %}" class="text-decoration-none">
+      <div class="card border-0 shadow-sm hover-lift position-relative overflow-hidden" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%); min-height: 250px;">
+        <div class="position-absolute top-0 end-0 p-4 opacity-10">
+          <i class="bi bi-bus-front" style="font-size: 8rem;"></i>
+        </div>
+        <div class="card-body p-5 position-relative">
+          <h3 class="fw-bold text-white mb-3">Linije</h3>
+          <p class="text-white opacity-75 mb-4">Pogledaj sve dostupne linije i rasporede</p>
+          <div class="d-flex align-items-center gap-2 text-white fw-bold">
+            <span>Sve linije</span>
+            <i class="bi bi-arrow-right"></i>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-6">
+    <a href="{% url 'delays:list' %}" class="text-decoration-none">
+      <div class="card border-0 shadow-sm hover-lift position-relative overflow-hidden" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); min-height: 250px;">
+        <div class="position-absolute top-0 end-0 p-4 opacity-10">
+          <i class="bi bi-exclamation-triangle" style="font-size: 8rem;"></i>
+        </div>
+        <div class="card-body p-5 position-relative">
+          <h3 class="fw-bold text-white mb-3">Kašnjenja</h3>
+          <p class="text-white opacity-75 mb-4">Provjeri trenutna kašnjenja</p>
+          <div class="d-flex align-items-center gap-2 text-white fw-bold">
+            <span>Sva kašnjenja</span>
+            <i class="bi bi-arrow-right"></i>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
 
 {% endblock %}
