@@ -13,12 +13,84 @@
 
 ## Table of Contents
 
-- [Features](#features)
-- [Technologies](#technologies)
 - [Installation](#installation)
 - [Running](#running)
+- [Features](#features)
+- [Technologies](#technologies)
 - [User Roles](#user-roles)
 - [Author](#author)
+
+---
+
+## Installation
+
+### Prerequisites
+```bash
+Python 3.11+
+```
+
+### 1. Clone the repository
+```bash
+git clone https://gitlab.com/hrvojekuvezdic/osijek-transit.git
+cd osijek-transit
+```
+
+### 2. Create virtual environment
+```bash
+python -m venv venv
+source venv/bin/activate  # Linux
+```
+
+### 3. Install dependencies
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## Running
+
+Database (dbsqlite3) is included in the repository for the purposes of the project.
+
+For steps 1, 2 and 4 it is suggested to open three separate terminals: one for Redis server, one for development server and one for simulating traffic.
+
+### 1. Start Redis server
+```bash
+redis-server
+```
+
+### 2. Start development server
+```bash
+python manage.py runserver
+```
+
+### 3. Access the application
+```
+HTTP: http://localhost:8000
+Admin: http://localhost:8000/admin/
+```
+
+Three accounts (one for each role) are provided:
+```
+username: admin
+password: admin
+```
+
+```
+username: putnik
+password: asdfasdf.1
+```
+
+```
+username: vozac
+password: asdfasdf.1
+```
+
+
+### 4. Simulate traffic
+```bash
+python manage.py simulate_vehicles --speed <speed> --interval 2 --loop
+```
 
 ---
 
@@ -90,72 +162,6 @@
 ### **Deployment**
 - **Daphne** - ASGI server (for WebSocket)
 - **Redis** - Cache and message broker
-
----
-
-## Installation
-
-### Prerequisites
-```bash
-Python 3.11+
-```
-
-### 1. Clone the repository
-```bash
-git clone https://gitlab.com/hrvojekuvezdic/osijek-transit.git
-cd osijek-transit
-```
-
-### 2. Create virtual environment
-```bash
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-venv\Scripts\activate     # Windows
-```
-
-### 3. Install dependencies
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## Running
-
-### 1. Database migrations
-```bash
-python manage.py makemigrations
-python manage.py migrate
-```
-
-### 2. Create superuser
-```bash
-python manage.py createsuperuser
-```
-
-### 3. Start Redis server
-```bash
-redis-server
-```
-
-### 4. Start development server
-```bash
-# HTTP server (Django)
-python manage.py runserver
-```
-
-### 5. Access the application
-```
-HTTP: http://localhost:8000
-Admin: http://localhost:8000/admin/
-```
-
-### 6. Simulate traffic
-```bash
-python manage.py simulate_vehicles --speed <speed> --interval 2 --loop
-```
-
-For steps 3, 4 and 6 it is suggested to open three separate terminals: one for Redis server, one for development server and one for simulating traffic.
 
 ---
 
