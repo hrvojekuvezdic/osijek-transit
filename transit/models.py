@@ -182,18 +182,18 @@ class InfoPanel(models.Model):
         ('EVENT', 'Događaj'),
     ]
 
-    title = models.CharField(max_length=200)
-    description = models.TextField()
-    info_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default='INFO')
-    priority = models.CharField(max_length=10, choices=PRIORITY_CHOICES, default='MEDIUM')
+    title = models.CharField(max_length=200, verbose_name='Naslov')
+    description = models.TextField(verbose_name='Opis')
+    info_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default='INFO', verbose_name='Kategorija')
+    priority = models.CharField(max_length=10, choices=PRIORITY_CHOICES, default='MEDIUM', verbose_name='Prioritet')
 
-    line = models.ForeignKey(Line, on_delete=models.CASCADE, null=True, blank=True)
+    line = models.ForeignKey(Line, on_delete=models.CASCADE, null=True, blank=True, verbose_name='Linija')
 
-    is_active = models.BooleanField(default=True)
-    start_date = models.DateTimeField()
-    end_date = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True, verbose_name='Aktivna?')
+    start_date = models.DateTimeField(verbose_name='Početak')
+    end_date = models.DateTimeField(null=True, blank=True, verbose_name='Kraj')
 
-    created_by = models.ForeignKey('accounts.CustomUser', on_delete=models.SET_NULL, null=True)
+    created_by = models.ForeignKey('accounts.CustomUser', on_delete=models.SET_NULL, null=True, verbose_name='Stvorio')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
