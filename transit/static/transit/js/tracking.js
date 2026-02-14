@@ -173,7 +173,7 @@ function updateVehicleList() {
           <p class="card-text small text-muted mb-2">${vehicle.line_name}</p>
           <div class="d-flex justify-content-between align-items-center">
             <small class="text-muted">
-              <i class="bi bi-arrow-up-circle"></i> ${vehicle.direction === "OUTBOUND" ? "POLAZAK" : "DOLAZAK"}
+              ${vehicle.direction === "OUTBOUND" ? '<i class="bi bi-arrow-up-circle"></i> POLAZAK' : '<i class="bi bi-arrow-down-circle"></i> DOLAZAK'}
             </small>
             <button class="btn btn-sm btn-outline-primary" onclick="focusVehicle('${vehicle.vehicle_id}'); event.stopPropagation();">
               <i class="bi bi-geo-alt-fill"></i> Prikaži

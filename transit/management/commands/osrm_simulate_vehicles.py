@@ -166,7 +166,7 @@ class Command(BaseCommand):
                     if current_index in stations_waypoints:
                         vehicle.speed = 0
                         data['station_wait_until'] = current_time + 20
-                        self.stdout.write(f'🚏 {vehicle.vehicle_id}: Stopped at station (waypoint {current_index})')
+                        self.stdout.write(f'{vehicle.vehicle_id}: Stopped at station (waypoint {current_index})')
                     else:
                         vehicle.speed = calculate_speed_near_station(
                             base_speed,
