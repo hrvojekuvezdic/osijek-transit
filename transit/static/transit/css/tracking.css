@@ -1,21 +1,23 @@
 #map {
   height: 600px;
   width: 100%;
-  border-radius: 8px;
+  border-radius: 0;
 }
 
 .vehicle-card {
-  transition: transform 0.2s;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
+  border: none;
+  border-left: 4px solid #1e40af;
 }
 
 .vehicle-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
 }
 
 .tram-icon {
-  font-size: 2rem;
+  font-size: 3rem;
 }
 
 .speed-badge {
@@ -24,10 +26,12 @@
 }
 
 .status-indicator {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   display: inline-block;
+  background: white;
+  margin-right: 6px;
   animation: pulse 2s infinite;
 }
 
@@ -41,13 +45,26 @@
   top: 80px;
   right: 20px;
   z-index: 1000;
-  padding: 10px 20px;
-  border-radius: 8px;
+  padding: 12px 24px;
+  border-radius: 12px;
   font-weight: bold;
+  background-color: #f59e0b;
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .stats-card {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: white;
   border: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: default;
+}
+
+.hover-lift {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
 }
