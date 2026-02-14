@@ -1,127 +1,135 @@
 {% extends 'base.html' %}
-{% block title %}{{ line.number }} - {{ line.name }}{% endblock %}
+{% block title %}{{ line.number }} - {{ line.name }} - Osijek Transit{% endblock %}
+
 {% block content %}
 
-<nav aria-label="breadcrumb">
-  <ol class="breadcrumb">
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb bg-white rounded-3 p-3 shadow-sm">
     <li class="breadcrumb-item">
-      <a href="{% url 'transit:line_list' %}">Linije</a>
+      <a href="{% url 'home:home' %}" class="text-decoration-none" style="color: #1e40af;">
+        <i class="bi bi-house-door me-1"></i>Početna
+      </a>
     </li>
-    <li class="breadcrumb-item active">{{ line.number }}</li>
+    <li class="breadcrumb-item">
+      <a href="{% url 'transit:line_list' %}" class="text-decoration-none" style="color: #1e40af;">Linije</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ line.number }}</li>
   </ol>
 </nav>
 
-<div class="card mb-4">
-  <div class="card-body">
-    <div class="d-flex justify-content-between align-items-start">
+<div class="card border-0 shadow-lg rounded-4 mb-4" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
       <div class="flex-grow-1">
-        <h1 class="card-title mb-2">
-          <span class="badge bg-primary" style="background-color: {{ line.color }} !important;">
+        <h1 class="mb-3 text-white d-flex align-items-center">
+          <span class="badge fs-4 px-4 py-2 me-3 shadow text-white" style="background-color: {{ line.color }};">
             {{ line.number }}
           </span>
           {{ line.name }}
         </h1>
-        <span class="badge bg-secondary">{{ line.get_route_type_display }}</span>
       </div>
 
       <div class="d-flex align-items-center gap-3">
-        {% if user.is_authenticated and user.role == 'ADMIN' %}
-        <div class="btn-group" role="group">
-          <a href="{% url 'transit:line_edit' line.pk %}" class="btn btn-sm btn-outline-secondary">
-            <i class="bi bi-pencil me-1"></i>Uredi
-          </a>
-          <form method="post" action="{% url 'transit:line_delete' line.pk %}" class="d-inline">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Sigurno želite obrisati ovu liniju?')">
-              <i class="bi bi-trash me-1"></i>Obriši
-            </button>
-          </form>
-        </div>
-        {% endif %}
-
         {% if user.is_authenticated %}
         <form method="post" action="{% url 'transit:toggle_line_favorite' line.pk %}">
           {% csrf_token %}
-          <button type="submit" class="btn btn-link p-0 text-decoration-none" style="font-size: 2rem;">
+          <button type="submit" class="btn btn-light rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; padding: 0;">
             {% if is_favorite %}
-              <span style="color: #dc3545;">♥</span>
+              <span style="color: #dc3545; font-size: 1.5rem; line-height: 1;">♥</span>
             {% else %}
-              <span style="color: #dee2e6;">♡</span>
+              <span style="color: #cbd5e0; font-size: 1.5rem; line-height: 1;">♡</span>
             {% endif %}
           </button>
         </form>
         {% endif %}
 
-        <div class="btn-group" role="group">
-          <a href="?direction=OUTBOUND" class="btn btn-sm {% if direction == 'OUTBOUND' %}btn-primary{% else %}btn-outline-primary{% endif %}">
-            Polazak
+        <div class="btn-group shadow-sm" role="group">
+          <a href="?direction=OUTBOUND" class="btn btn-lg d-flex align-items-center justify-content-center gap-2 {% if direction == 'OUTBOUND' %}btn-light text-primary fw-bold{% else %}btn-outline-light text-white{% endif %}" style="min-width: 130px;">
+            <i class="bi bi-arrow-right-circle"></i>
+            <span>Polazak</span>
           </a>
-          <a href="?direction=INBOUND" class="btn btn-sm {% if direction == 'INBOUND' %}btn-primary{% else %}btn-outline-primary{% endif %}">
-            Dolazak
+          <a href="?direction=INBOUND" class="btn btn-lg d-flex align-items-center justify-content-center gap-2 {% if direction == 'INBOUND' %}btn-light text-primary fw-bold{% else %}btn-outline-light text-white{% endif %}" style="min-width: 130px;">
+            <i class="bi bi-arrow-left-circle"></i>
+            <span>Dolazak</span>
           </a>
         </div>
+
+        {% if user.is_authenticated and user.role == 'ADMIN' %}
+        <div class="btn-group shadow-sm" role="group">
+          <a href="{% url 'transit:line_edit' line.pk %}" class="btn btn-outline-light text-white">
+            <i class="bi bi-pencil"></i>
+          </a>
+          <form method="post" action="{% url 'transit:line_delete' line.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger text-white" onclick="return confirm('Sigurno želite obrisati ovu liniju?')">
+              <i class="bi bi-trash"></i>
+            </button>
+          </form>
+        </div>
+        {% endif %}
       </div>
     </div>
   </div>
 </div>
 
 {% if active_delay %}
-<div class="alert alert-{% if active_delay.delay_type == 'MINOR' %}warning{% else %}danger{% endif %} mb-4">
-  <div class="d-flex justify-content-between align-items-start">
-    <div>
-      <h5 class="alert-heading">
-        {{ active_delay.get_delay_type_display }}
-      </h5>
-      <p class="mb-1">
-        <strong>{{ active_delay.delay_minutes }} minuta</strong> kašnjenja
-      </p>
-      <p class="mb-1 small">Razlog: {{ active_delay.description }}</p>
-      <p class="mb-0 small text-muted">
-        Prijavljeno: {{ active_delay.reported_at|date:"d.m.Y H:i" }}
-        {% if active_delay.reported_by and user.role == 'ADMIN' %}
-        - Prijavio: {{ active_delay.reported_by.get_full_name|default:active_delay.reported_by.username }}
-        {% endif %}
+<a href="{% url 'delays:list' %}" class="text-decoration-none">
+  <div class="border-0 shadow-sm mb-4 p-4 rounded-4 text-white hover-lift" style="background-color: #f59e0b; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+    <div class="d-flex align-items-start gap-3">
+      <i class="bi bi-exclamation-triangle-fill fs-1"></i>
+      <div class="flex-grow-1">
+        <h5 class="fw-bold text-white mb-2">
+          {{ active_delay.get_delay_type_display }}
+        </h5>
+        <p class="mb-2">
+          <strong class="fs-5">{{ active_delay.delay_minutes }} minuta</strong> kašnjenja
+        </p>
+        <p class="mb-2 opacity-90">{{ active_delay.description }}</p>
         {% if active_delay.estimated_resolution_time %}
-        <br>Procijenjeni otklon: {{ active_delay.estimated_resolution_time|date:"d.m.Y H:i" }}
+        <small class="opacity-75">
+          <i class="bi bi-hourglass-split me-1"></i>Procijenjeni otklon: {{ active_delay.estimated_resolution_time|date:"d.m.Y H:i" }}
+        </small>
         {% endif %}
-      </p>
+      </div>
     </div>
   </div>
-</div>
+</a>
 {% endif %}
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="mb-0">Stanice</h2>
-  <div class="d-flex gap-2 align-items-center">
-    <small class="text-muted">Vrijeme: {{ current_time|time:"H:i" }}</small>
-    {% if user.is_authenticated and user.role == 'ADMIN' %}
-    <a href="{% url 'transit:add_station_to_line' line.id %}" class="btn btn-sm btn-success">
-      <i class="bi bi-plus-circle me-1"></i>Dodaj stanicu
-    </a>
-    {% endif %}
-  </div>
-</div>
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <div>
+        <h3 class="mb-1 fw-bold" style="color: #1e40af;">Stanice</h3>
+        <small class="text-muted">
+          <i class="bi bi-clock me-1"></i>Trenutno vrijeme: {{ current_time|time:"H:i" }}
+        </small>
+      </div>
+      {% if user.is_authenticated and user.role == 'ADMIN' %}
+      <a href="{% url 'transit:add_station_to_line' line.id %}" class="btn btn-lg px-4 shadow-sm text-white hover-lift" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+        <i class="bi bi-plus-circle me-2"></i>Dodaj stanicu
+      </a>
+      {% endif %}
+    </div>
 
-<div class="card mb-3">
-  <div class="card-body">
     <form method="get" class="row g-2">
-      <div class="col-md-4">
+      <div class="col-md-8">
         <input
           type="text"
           name="search"
-          class="form-control"
-          placeholder="Pretraži stanice..."
+          class="form-control form-control-lg"
+          placeholder="Pretraži stanice po nazivu..."
           value="{{ search_query }}"
         >
       </div>
       <div class="col-md-2">
-        <button type="submit" class="btn btn-primary w-100">
-          <i class="bi bi-search"></i> Traži
+        <button type="submit" class="btn btn-lg w-100 text-white shadow-sm hover-lift" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+          <i class="bi bi-search me-1"></i>Traži
         </button>
       </div>
       {% if search_query %}
       <div class="col-md-2">
-        <a href="{% url 'transit:line_detail' line.id %}?direction={{ direction }}" class="btn btn-secondary w-100">
+        <a href="{% url 'transit:line_detail' line.id %}?direction={{ direction }}" class="btn btn-outline-secondary btn-lg w-100">
           Poništi
         </a>
       </div>
@@ -129,83 +137,105 @@
       <input type="hidden" name="direction" value="{{ direction }}">
     </form>
     {% if search_query %}
-    <small class="text-muted mt-2 d-block">
-      Pronađeno {{ stations_data|length }} stanica za "{{ search_query }}"
-    </small>
+    <div class="alert alert-info mt-3 mb-0 py-2">
+      <small>
+        <i class="bi bi-info-circle me-1"></i>
+        Pronađeno <strong>{{ stations_data|length }}</strong> stanica za "{{ search_query }}"
+      </small>
+    </div>
     {% endif %}
   </div>
 </div>
 
 {% if stations_data %}
-<div class="row">
+<div class="row g-4">
   {% for data in stations_data %}
-  <div class="col-md-6 col-lg-4 mb-3">
-    <div class="card h-100 shadow-sm">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start mb-2">
-          <h5 class="card-title mb-0">
-            <span class="badge bg-light text-dark me-2">{{ data.line_station.order }}</span>
-            <a href="{% url 'transit:station_detail' data.station.id %}" class="text-decoration-none">
-              {{ data.station.name }}
-            </a>
-          </h5>
-
-          {% if user.is_authenticated %}
-          <form method="post" action="{% url 'transit:toggle_station_favorite' data.station.id %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-sm btn-link p-0 text-decoration-none" style="font-size: 1.25rem;">
-              {% if data.station.id in favorite_station_ids %}
-                <span style="color: #dc3545;">♥</span>
-              {% else %}
-                <span style="color: #dee2e6;">♡</span>
-              {% endif %}
-            </button>
-          </form>
-          {% endif %}
-        </div>
-
-        <p class="text-muted small mb-3">{{ data.station.address }}</p>
-
-        <hr>
-
-        {% if data.next_arrivals %}
-        <h6 class="text-muted small mb-2">Sljedeći dolasci:</h6>
-        <div class="d-flex flex-column gap-2">
-          {% for arrival in data.next_arrivals %}
-          <div class="d-flex justify-content-between align-items-center">
-            {% if arrival.delay_minutes > 0 %}
-              <div class="d-flex flex-column">
-                <span class="badge bg-warning text-dark fs-6" style="min-width: 70px;">
-                  {{ arrival.arrival_time|time:"H:i" }}
-                </span>
-                <small class="text-muted text-decoration-line-through" style="font-size: 0.7rem;">
-                  {{ arrival.original_time|time:"H:i" }}
-                </small>
+  <div class="col-md-6 col-lg-4">
+    <a href="{% url 'transit:station_detail' data.station.id %}" class="text-decoration-none">
+      <div class="card shadow-sm h-100 hover-lift" style="border-left: 4px solid #1e40af; cursor: pointer;">
+        <div class="card-header bg-white border-bottom py-3">
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="flex-grow-1">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge bg-light text-dark px-2 py-1" style="font-size: 0.9rem;">{{ data.line_station.order }}</span>
+                <h5 class="mb-0 fw-bold" style="color: #1e40af;">
+                  {{ data.station.name }}
+                </h5>
               </div>
-              <small class="text-danger">+{{ arrival.delay_minutes }}min</small>
-            {% else %}
-              <span class="badge bg-success fs-6" style="min-width: 70px;">
-                {{ arrival.arrival_time|time:"H:i" }}
-              </span>
-              <small class="text-muted">Na vrijeme</small>
+              <small class="text-muted">
+                <i class="bi bi-geo-alt me-1"></i>{{ data.station.address }}
+              </small>
+            </div>
+
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'transit:toggle_station_favorite' data.station.id %}" onclick="event.stopPropagation();" style="position: relative; z-index: 10;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-link p-0 text-decoration-none" style="font-size: 1.5rem;">
+                {% if data.station.id in favorite_station_ids %}
+                  <span style="color: #dc3545;">♥</span>
+                {% else %}
+                  <span style="color: #cbd5e0;">♡</span>
+                {% endif %}
+              </button>
+            </form>
             {% endif %}
           </div>
-          {% endfor %}
         </div>
-        {% else %}
-        <div class="alert alert-warning mb-0 py-2">
-          <small>Nema rasporeda</small>
+
+        <div class="card-body">
+          {% if data.next_arrivals %}
+          <h6 class="text-muted small mb-3 text-uppercase fw-semibold" style="letter-spacing: 0.05em;">
+            <i class="bi bi-clock-history me-1"></i>Sljedeći dolasci
+          </h6>
+          <div class="d-flex flex-column gap-2">
+            {% for arrival in data.next_arrivals %}
+            <div class="bg-light rounded-3 p-2 d-flex justify-content-between align-items-center">
+              {% if arrival.delay_minutes > 0 %}
+                <div class="d-flex flex-column">
+                  <span class="badge text-white fs-6 px-3 py-1" style="background-color: #f59e0b;">
+                    {{ arrival.arrival_time|time:"H:i" }}
+                  </span>
+                  <small class="text-muted text-decoration-line-through ms-1" style="font-size: 0.7rem;">
+                    {{ arrival.original_time|time:"H:i" }}
+                  </small>
+                </div>
+                <small class="fw-bold" style="color: #f59e0b;">+{{ arrival.delay_minutes }}min</small>
+              {% else %}
+                <span class="badge bg-success text-white fs-6 px-3 py-1">
+                  {{ arrival.arrival_time|time:"H:i" }}
+                </span>
+                <small class="text-success fw-semibold">
+                  <i class="bi bi-check-circle-fill me-1"></i>Na vrijeme
+                </small>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center py-3">
+            <i class="bi bi-calendar-x text-muted" style="font-size: 2rem; opacity: 0.3;"></i>
+            <p class="mb-0 mt-2 small text-muted">Nema rasporeda</p>
+          </div>
+          {% endif %}
         </div>
-        {% endif %}
       </div>
-    </div>
+    </a>
   </div>
   {% endfor %}
 </div>
+
 {% else %}
-<div class="alert alert-info">
-  <h5 class="alert-heading">Nema stanica</h5>
-  <p class="mb-0">Trenutno nema definiranih stanica za ovu liniju.</p>
+<div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+  <i class="bi bi-geo-alt text-muted mb-3" style="font-size: 4rem; opacity: 0.3;"></i>
+  <h4 class="fw-bold mb-2">Nema stanica</h4>
+  <p class="text-muted mb-0">Trenutno nema definiranih stanica za ovu liniju.</p>
+  {% if user.is_authenticated and user.role == 'ADMIN' %}
+  <div class="mt-4">
+    <a href="{% url 'transit:add_station_to_line' line.id %}" class="btn btn-primary btn-lg px-5">
+      <i class="bi bi-plus-circle me-2"></i>Dodaj prvu stanicu
+    </a>
+  </div>
+  {% endif %}
 </div>
 {% endif %}
 
