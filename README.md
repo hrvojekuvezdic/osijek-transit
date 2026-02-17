@@ -26,7 +26,7 @@
 
 ### Prerequisites
 ```bash
-Python 3.11+
+Python 3.12+
 ```
 
 ### 1. Clone the repository
