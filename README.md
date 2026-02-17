@@ -25,8 +25,10 @@
 ## Installation
 
 ### Prerequisites
+- Python 3.11+
+- Redis Server
 ```bash
-Python 3.11+
+sudo apt-get install redis  # Debian
 ```
 
 ### 1. Clone the repository
@@ -70,26 +72,30 @@ HTTP: http://localhost:8000
 Admin: http://localhost:8000/admin/
 ```
 
-Three accounts (one for each role) are provided:
+You can view the application as a guest or register a new account. You can also login to an existing account; three accounts (one for each role) are provided:
 ```
+# admin role
 username: admin
 password: admin
 ```
 
 ```
+# passenger role
 username: putnik
 password: asdfasdf.1
 ```
 
 ```
+# driver role
 username: vozac
 password: asdfasdf.1
 ```
 
 
 ### 4. Simulate traffic
+The _osrm_simulate_vehicles.py_ is a Python script that simulates traffic. It uses the OSRM (Open Source Routing Machine) API which generates a route passing all the stations. It then periodically updates the coordinates of all the vehicles along that route. Speed of vehicles is adjusted based on distance to a station (slowing down and speeding up). The script is adjusted to be a Django management command and is ran as follows (speed of 12 to 15 km/h is recommended):
 ```bash
-python manage.py simulate_vehicles --speed <speed> --interval 2 --loop
+python manage.py osrm_simulate_vehicles --speed <speed> --interval 2 --loop
 ```
 
 ---
