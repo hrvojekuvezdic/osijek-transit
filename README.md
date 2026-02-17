@@ -25,7 +25,7 @@
 ## Installation
 
 ### Prerequisites
-- Python 3.11+
+- Python 3.12+
 - Redis Server
 ```bash
 sudo apt-get install redis  # Debian
