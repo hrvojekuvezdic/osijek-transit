@@ -260,7 +260,7 @@ def station_detail(request, station_id):
 def toggle_line_favorite(request, line_id):
     line = get_object_or_404(Line, pk=line_id)
 
-    if request.method == "POST":
+    if request.method == "POST" and request.user.role == CustomUser.UserRole.PASSENGER:
         favorite = FavoriteLine.objects.filter(user=request.user, line=line).first()
 
         if favorite:
@@ -282,7 +282,7 @@ def toggle_line_favorite(request, line_id):
 def toggle_station_favorite(request, station_id):
     station = get_object_or_404(Station, pk=station_id)
 
-    if request.method == "POST":
+    if request.method == "POST" and request.user.role == CustomUser.UserRole.PASSENGER:
         favorite = FavoriteStation.objects.filter(user=request.user, station=station).first()
 
         if favorite:

@@ -2,6 +2,18 @@
 {% block title %}Linije - Osijek Transit{% endblock %}
 
 {% block content %}
+
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb bg-white rounded-3 p-3 shadow-sm">
+    <li class="breadcrumb-item">
+      <a href="{% url 'home:home' %}" class="text-decoration-none" style="color: #1e40af;">
+        <i class="bi bi-house-door me-1"></i>Početna
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">Linije</li>
+  </ol>
+</nav>
+
 <div class="card border-0 shadow-lg text-center rounded-4 mb-5" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
   <div class="card-body p-5">
     <div class="col-md-8 mx-auto">
@@ -38,7 +50,7 @@
             </div>
           </div>
 
-          {% if user.is_authenticated %}
+          {% if user.is_authenticated and user.role == 'PASSENGER' %}
           <form method="post" action="{% url 'transit:toggle_line_favorite' line.pk %}" class="ms-2">
             {% csrf_token %}
             <button type="submit" class="btn btn-sm btn-link p-0 text-decoration-none" style="font-size: 1.75rem; line-height: 1;">
