@@ -1,0 +1,25 @@
+{% if delays %}
+  {% for d in delays %}
+  <a href="{% url 'delays:detail' d.id %}" class="text-decoration-none">
+    <div class="d-flex align-items-center gap-3 p-2 rounded-3 mb-1"
+         onmouseover="this.style.background='#f8f9fa'"
+         onmouseout="this.style.background='transparent'">
+      <span class="badge text-white px-2 py-1" style="background-color: {{ d.line.color }};">
+        {{ d.line.number }}
+      </span>
+      <div class="flex-grow-1">
+        <small class="text-dark d-block fw-semibold">{{ d.line.name }}</small>
+        <small class="text-muted">{{ d.description|truncatechars:40 }}</small>
+      </div>
+      <span class="badge text-white text-nowrap" style="background-color: #f59e0b; padding: 0.4rem 0.6rem;">
+        +{{ d.delay_minutes }} min
+      </span>
+    </div>
+  </a>
+  {% endfor %}
+{% else %}
+  <div class="text-center text-muted py-3">
+    <i class="bi bi-check-circle text-success fs-4 d-block mb-1"></i>
+    <small>Nema aktivnih kašnjenja</small>
+  </div>
+{% endif %}

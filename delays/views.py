@@ -1,10 +1,12 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from .models import Delay
+from transit.models import FavoriteLine
 from .forms import DelayForm
 from django.contrib.auth.decorators import login_required
 from accounts.models import CustomUser
 from django.utils import timezone
+from django.db import models
 
 def delay_list(request):
     all_delays = Delay.objects.all().select_related('line', 'reported_by').order_by('-reported_at')
@@ -98,3 +100,25 @@ def delay_detail(request, delay_id):
         'delay': delay,
     }
     return render(request, 'delays/detail.html', context)
+
+@login_required
+def delay_notifications(request):
+    from django.utils import timezone
+    now = timezone.now()
+
+    favorite_lines = FavoriteLine.objects.filter(
+        user=request.user
+    ).values_list('line', flat=True)
+
+    delays = Delay.objects.filter(
+        line__in=favorite_lines,
+        resolved=False,
+        reported_at__lte=now
+    ).filter(
+        models.Q(estimated_resolution_time__isnull=True) |
+        models.Q(estimated_resolution_time__gt=now)
+    ).select_related('line')
+
+    return render(request, 'includes/notifications.html', {
+        'delays': delays
+    })
