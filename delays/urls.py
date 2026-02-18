@@ -8,4 +8,5 @@ urlpatterns = [
     path('create/', views.delay_create, name='create'),
     path('chat/', views.chat, name='chat'),
     path('resolve/<int:delay_id>/', views.resolve, name='resolve'),
+    path('<int:delay_id>/', views.delay_detail, name='detail'),
 ]

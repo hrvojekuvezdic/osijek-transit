@@ -187,28 +187,29 @@
   </div>
   <div class="row g-4">
     {% for delay in recent_delays %}
-    <div class="col-md-6 col-lg-4">
-      <div class="card shadow-sm hover-lift" style="border-left: 4px solid #f59e0b;">
-        <div class="card-body p-4">
-          <div class="d-flex justify-content-between align-items-start mb-3">
-            <a href="{% url 'transit:line_detail' delay.line.number %}" class="text-decoration-none">
-              <h5 class="fw-bold mb-1">Linija {{ delay.line.number }}</h5>
-              <p class="text-muted mb-0">{{ delay.line.name }}</p>
-            </a>
-            <span class="badge text-white fs-6 px-3 py-2 shadow-sm" style="background-color: #f59e0b;">
-              +{{ delay.delay_minutes }} min
-            </span>
+      <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm hover-lift position-relative" style="border-left: 4px solid #f59e0b;">
+          <a href="{% url 'delays:detail' delay.id %}" class="stretched-link text-decoration-none"></a>
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h5 class="fw-bold mb-1">Linija {{ delay.line.number }}</h5>
+                <p class="text-muted mb-0">{{ delay.line.name }}</p>
+              </div>
+              <span class="badge text-white fs-6 px-3 py-2 shadow-sm" style="background-color: #f59e0b;">
+                +{{ delay.delay_minutes }} min
+              </span>
+            </div>
+            <div class="bg-light rounded-3 p-3">
+              <small class="text-muted d-block mb-1">Razlog: </small>
+              {{ delay.description }}
+            </div>
+            <small class="text-muted d-block mt-3">
+              <i class="bi bi-clock me-1"></i>{{ delay.reported_at|timesince }} prije
+            </small>
           </div>
-          <div class="bg-light rounded-3 p-3">
-            <small class="text-muted d-block mb-1">Razlog</small>
-            <small class="fw-semibold">{{ delay.get_delay_type_display }}</small>
-          </div>
-          <small class="text-muted d-block mt-3">
-            <i class="bi bi-clock me-1"></i>{{ delay.reported_at|timesince }} prije
-          </small>
         </div>
       </div>
-    </div>
     {% endfor %}
   </div>
   <div class="text-center mt-4">

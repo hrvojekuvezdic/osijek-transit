@@ -90,3 +90,11 @@ def resolve(request, delay_id):
 
 def chat(request):
     return render(request, 'delays/chat.html')
+
+def delay_detail(request, delay_id):
+    delay = get_object_or_404(Delay, pk=delay_id)
+
+    context = {
+        'delay': delay,
+    }
+    return render(request, 'delays/detail.html', context)

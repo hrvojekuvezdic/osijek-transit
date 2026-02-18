@@ -73,7 +73,7 @@
 </div>
 
 {% if active_delay %}
-<a href="{% url 'delays:list' %}" class="text-decoration-none">
+<a href="{% url 'delays:detail' active_delay.id %}" class="text-decoration-none">
   <div class="border-0 shadow-sm mb-4 p-4 rounded-4 text-white hover-lift" style="background-color: #f59e0b; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
     <div class="d-flex align-items-start gap-3">
       <i class="bi bi-exclamation-triangle-fill fs-1"></i>

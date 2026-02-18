@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}Kašnjenje - {{ delay.line.number }} - Osijek Transit{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb bg-white rounded-3 p-3 shadow-sm">
+    <li class="breadcrumb-item">
+      <a href="{% url 'home:home' %}" class="text-decoration-none" style="color: #1e40af;">
+        <i class="bi bi-house-door me-1"></i>Početna
+      </a>
+    </li>
+    <li class="breadcrumb-item">
+      <a href="{% url 'delays:list' %}" class="text-decoration-none" style="color: #1e40af;">Kašnjenja</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+      Linija {{ delay.line.number }}
+    </li>
+  </ol>
+</nav>
+
+<div class="card border-0 shadow-lg rounded-4 mb-4"
+     style="background: linear-gradient(135deg, {% if delay.resolved %}#10b981 0%, #059669{% else %}#f59e0b 0%, #d97706{% endif %} 100%);">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <h1 class="mb-0 text-white">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Kašnjenje - Linija
+        <span class="badge text-white px-3 py-2 ms-1" style="background-color: {{ delay.line.color }};">
+          {{ delay.line.number }}
+        </span>
+      </h1>
+      {% if delay.resolved %}
+        <span class="badge bg-white text-success fs-6 px-3 py-2">
+          <i class="bi bi-check-circle-fill me-1"></i>Riješeno
+        </span>
+      {% else %}
+        <span class="badge bg-white text-warning fs-6 px-3 py-2">
+          <i class="bi bi-clock-fill me-1"></i>Aktivno
+        </span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+  <div class="card-body p-4">
+    <div class="row g-4">
+
+      <div class="col-md-6">
+        <h5 class="fw-bold mb-3" style="color: #1e40af;">
+          <i class="bi bi-info-circle me-2"></i>Detalji kašnjenja
+        </h5>
+
+        <div class="mb-3">
+          <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.05em;">Linija</small>
+          <div class="fw-bold">
+            <a href="{% url 'transit:line_detail' delay.line.id %}" class="text-decoration-none" style="color: #1e40af;">
+              {{ delay.line.number }} - {{ delay.line.name }}
+            </a>
+          </div>
+        </div>
+
+        {% if delay.station %}
+        <div class="mb-3">
+          <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.05em;">Stanica</small>
+          <div>
+            <a href="{% url 'transit:station_detail' delay.station.id %}" class="text-decoration-none" style="color: #1e40af;">
+              <i class="bi bi-geo-alt me-1"></i>{{ delay.station.name }}
+            </a>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="mb-3">
+          <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.05em;">Trajanje kašnjenja</small>
+          <div class="fw-bold fs-4" style="color: #f59e0b;">
+            <i class="bi bi-clock-fill me-1"></i>{{ delay.delay_minutes }} min
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.05em;">Tip</small>
+          <div>{{ delay.get_delay_type_display }}</div>
+        </div>
+
+      </div>
+
+      <div class="col-md-6">
+        <h5 class="fw-bold mb-3" style="color: #1e40af;">
+          <i class="bi bi-card-text me-2"></i>Dodatne informacije
+        </h5>
+
+        <div class="mb-3">
+          <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.05em;">Razlog</small>
+          <div>
+            {% if delay.description %}
+              {{ delay.description }}
+            {% else %}
+              <em class="text-muted">Nije navedeno</em>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.05em;">Prijavljeno</small>
+          <div><i class="bi bi-calendar-event me-1"></i>{{ delay.reported_at|date:"d.m.Y H:i" }}</div>
+        </div>
+
+        {% if user.is_authenticated and user.role in 'DRIVER,ADMIN' %}
+        <div class="mb-3">
+          <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.05em;">Prijavio</small>
+          <div><i class="bi bi-person-fill me-1"></i>{{ delay.reported_by.username }}</div>
+        </div>
+        {% endif %}
+
+        {% if delay.estimated_resolution_time %}
+        <div class="mb-3">
+          <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.05em;">Procijenjeni otklon</small>
+          <div><i class="bi bi-hourglass-split me-1"></i>{{ delay.estimated_resolution_time|date:"d.m.Y H:i" }}</div>
+        </div>
+        {% endif %}
+
+        {% if delay.resolved and delay.resolved_at %}
+        <div class="mb-3">
+          <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.05em;">Riješeno</small>
+          <div>
+            <i class="bi bi-check-circle-fill text-success me-1"></i>{{ delay.resolved_at|date:"d.m.Y H:i" }}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% if not delay.resolved %}
+  {% if user.is_authenticated and user.role == 'ADMIN' or delay.reported_by == user %}
+  <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h5 class="fw-bold mb-1" style="color: #1e40af;">Otkloni kašnjenje</h5>
+        <small class="text-muted">Ova akcija označava kašnjenje kao riješeno</small>
+      </div>
+      <form method="post" action="{% url 'delays:resolve' delay.id %}">
+        {% csrf_token %}
+        <button type="submit"
+                class="btn btn-lg px-5 text-white shadow-sm hover-lift"
+                onclick="return confirm('Jeste li sigurni da želite otkloniti ovo kašnjenje?')"
+                style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+          <i class="bi bi-check-circle me-2"></i>Otkloni
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+{% endif %}
+
+{% endblock %}
