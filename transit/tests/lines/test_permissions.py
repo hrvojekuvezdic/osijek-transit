@@ -215,3 +215,36 @@ class TransitLinePermissionsTests(TestCase):
         resp_admin_POST = self.client.post(url, {}, follow=True)
         self.assertRedirects(resp_admin_POST, reverse('transit:line_list'))
         self.assertFalse(Line.objects.filter(id=self.line.id).exists())
+
+    # Test 6:
+    # Pass criteria: Only PASSENGER can toggle line favorite.
+    #                Anon is redirected to login (because of @login_required)
+    #                Driver and admin are redirected back (no favorite created)
+    #                Passenger POST adds favorite, second POST removes it (toggle)
+    def test_toggle_line_favorite(self):
+        from transit.models import FavoriteLine
+        url = reverse('transit:toggle_line_favorite', args=[self.line.id])
+
+        # anon
+        resp_anon = self.client.post(url)
+        self.assertEqual(resp_anon.status_code, 302)
+        self.assertIn('/accounts/login/', resp_anon.url)
+
+        # driver POST
+        self.login_driver()
+        self.client.post(url)
+        self.assertFalse(FavoriteLine.objects.filter(user=self.driver, line=self.line).exists())
+
+        # admin POST
+        self.login_admin()
+        self.client.post(url)
+        self.assertFalse(FavoriteLine.objects.filter(user=self.admin, line=self.line).exists())
+
+        # passenger POST (favorite)
+        self.login_passenger()
+        self.client.post(url)
+        self.assertTrue(FavoriteLine.objects.filter(user=self.passenger, line=self.line).exists())
+
+        # passenger POST (unfavorite)
+        self.client.post(url)
+        self.assertFalse(FavoriteLine.objects.filter(user=self.passenger, line=self.line).exists())
