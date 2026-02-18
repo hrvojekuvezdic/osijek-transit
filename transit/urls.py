@@ -15,15 +15,15 @@ urlpatterns = [
     # stations
     path('stations/<int:station_id>/', views.station_detail, name='station_detail'),
     path('<int:line_id>/add-station/', views.add_station_to_line, name='add_station_to_line'),
-    path('station/<int:station_id>/edit/', views.station_edit, name='station_edit'),
-    path('station/<int:station_id>/delete/', views.station_delete, name='station_delete'),
+    path('stations/<int:station_id>/edit/', views.station_edit, name='station_edit'),
+    path('stations/<int:station_id>/delete/', views.station_delete, name='station_delete'),
 
     # schedules
-    path('station/<int:station_id>/regenerate-schedules/', views.regenerate_schedules, name='regenerate_schedules'),
+    path('stations/<int:station_id>/regenerate-schedules/', views.regenerate_schedules, name='regenerate_schedules'),
 
     # favorites
     path('<int:line_id>/toggle-line-favorite/', views.toggle_line_favorite, name='toggle_line_favorite'),
-    path('station/<int:station_id>/toggle-station-favorite/', views.toggle_station_favorite, name='toggle_station_favorite'),
+    path('stations/<int:station_id>/toggle-station-favorite/', views.toggle_station_favorite, name='toggle_station_favorite'),
 
     # live tracking
     path('tracking/', views.tracking, name='tracking'),

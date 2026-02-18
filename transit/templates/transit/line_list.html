@@ -14,11 +14,12 @@
   </ol>
 </nav>
 
-<div class="card border-0 shadow-lg text-center rounded-4 mb-5" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
-  <div class="card-body p-5">
-    <div class="col-md-8 mx-auto">
-      <h1 class="display-4 fw-bold mb-3 text-white">Sve linije</h1>
-      <p class="fs-5 mb-0 text-white opacity-75">Pregled svih aktivnih linija gradskog prijevoza</p>
+<div class="card border-0 shadow-lg rounded-4 mb-4" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center">
+      <h1 class="mb-0 text-white">
+        <i class="bi bi-diagram-3 me-2"></i>Sve linije
+      </h1>
     </div>
   </div>
 </div>
@@ -45,7 +46,7 @@
             <div>
               <h5 class="mb-1 fw-bold" style="color: #1e40af;">{{ line.name }}</h5>
               <small class="text-muted">
-                <i class="bi bi-signpost-2 me-1"></i>{{ line.station_count }} stanica
+                {{ line.station_count }} stanica
               </small>
             </div>
           </div>

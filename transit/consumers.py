@@ -38,7 +38,8 @@ class VehicleTrackingConsumer(WebsocketConsumer):
                 'longitude': float(vehicle.longitude),
                 'speed': float(vehicle.speed),
                 'direction': vehicle.current_direction,
-                'status': vehicle.status
+                'status': vehicle.status,
+                'line_color': vehicle.line.color,
             })
 
         self.send(text_data=json.dumps({
@@ -58,5 +59,6 @@ class VehicleTrackingConsumer(WebsocketConsumer):
             'longitude': event['longitude'],
             'speed': event['speed'],
             'direction': event['direction'],
-            'status': event['status']
+            'status': event['status'],
+            'line_color': event['line_color'],
         }))

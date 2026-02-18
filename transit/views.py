@@ -282,7 +282,10 @@ def toggle_line_favorite(request, line_id):
 def toggle_station_favorite(request, station_id):
     station = get_object_or_404(Station, pk=station_id)
 
-    if request.method == "POST" and request.user.role == CustomUser.UserRole.PASSENGER:
+    if request.user.role != 'PASSENGER':
+        return redirect(request.META.get('HTTP_REFERER', reverse('transit:line_list')))
+
+    if request.method == "POST":
         favorite = FavoriteStation.objects.filter(user=request.user, station=station).first()
 
         if favorite:

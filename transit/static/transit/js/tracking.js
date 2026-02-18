@@ -166,7 +166,7 @@ function updateVehicleList() {
               <h6 class="card-title mb-1">
                 🚊 ${vehicle.vehicle_id}
               </h6>
-              <span class="badge bg-primary">Linija ${vehicle.line}</span>
+              <span class="badge" style="background-color: ${vehicle.line_color};">Linija ${vehicle.line}</span>
             </div>
             <span class="badge bg-success speed-badge">${Math.round(vehicle.speed)} km/h</span>
           </div>
@@ -190,11 +190,18 @@ function updateVehicleList() {
 function focusVehicle(vehicleId) {
   const marker = vehicleMarkers[vehicleId];
   if (marker) {
-    map.setView(marker.getLatLng(), 16, {
-      animate: true,
-      duration: 0.5
+    document.getElementById('map').scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
     });
-    marker.openPopup();
+
+    setTimeout(() => {
+      map.setView(marker.getLatLng(), 16, {
+        animate: true,
+        duration: 0.5
+      });
+      marker.openPopup();
+    }, 500);
   }
 }
 

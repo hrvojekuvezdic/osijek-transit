@@ -21,7 +21,7 @@
   <div class="card-body p-4">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
       <div class="flex-grow-1">
-        <h1 class="mb-3 text-white d-flex align-items-center">
+        <h1 class="mb-0 text-white d-flex align-items-center">
           <span class="badge fs-4 px-4 py-2 me-3 shadow text-white" style="background-color: {{ line.color }};">
             {{ line.number }}
           </span>
@@ -71,30 +71,6 @@
     </div>
   </div>
 </div>
-
-{% if active_delay %}
-<a href="{% url 'delays:detail' active_delay.id %}" class="text-decoration-none">
-  <div class="border-0 shadow-sm mb-4 p-4 rounded-4 text-white hover-lift" style="background-color: #f59e0b; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
-    <div class="d-flex align-items-start gap-3">
-      <i class="bi bi-exclamation-triangle-fill fs-1"></i>
-      <div class="flex-grow-1">
-        <h5 class="fw-bold text-white mb-2">
-          {{ active_delay.get_delay_type_display }}
-        </h5>
-        <p class="mb-2">
-          <strong class="fs-5">{{ active_delay.delay_minutes }} minuta</strong> kašnjenja
-        </p>
-        <p class="mb-2 opacity-90">{{ active_delay.description }}</p>
-        {% if active_delay.estimated_resolution_time %}
-        <small class="opacity-75">
-          <i class="bi bi-hourglass-split me-1"></i>Procijenjeni otklon: {{ active_delay.estimated_resolution_time|date:"d.m.Y H:i" }}
-        </small>
-        {% endif %}
-      </div>
-    </div>
-  </div>
-</a>
-{% endif %}
 
 <div class="card border-0 shadow-sm rounded-4 mb-4">
   <div class="card-body p-4">

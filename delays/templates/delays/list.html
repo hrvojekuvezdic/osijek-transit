@@ -49,7 +49,7 @@
           {{ group.line.number }}
         </span>
         <span class="flex-grow-1">{{ group.line.name }}</span>
-        <span class="badge bg-dark px-3 py-2 ms-2">{{ group.delays|length }}</span>
+        <span class="badge bg-dark px-3 py-2 ms-2" style="margin-right: 16px;">{{ group.delays|length }}</span>
       </button>
     </h2>
     <div id="active-collapse-{{ group.line.number }}" class="accordion-collapse collapse show"
@@ -167,7 +167,7 @@
           {{ group.line.number }}
         </span>
         <span class="flex-grow-1">{{ group.line.name }}</span>
-        <span class="badge bg-dark px-3 py-2 ms-2">{{ group.delays|length }}</span>
+        <span class="badge bg-dark px-3 py-2 ms-2" style="margin-right: 16px;">{{ group.delays|length }}</span>
       </button>
     </h2>
     <div id="resolved-collapse-{{ group.line.number }}" class="accordion-collapse collapse"

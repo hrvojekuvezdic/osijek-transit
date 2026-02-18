@@ -17,18 +17,16 @@
         <i class="bi bi-house-door me-1"></i>Početna
       </a>
     </li>
-    <li class="breadcrumb-item active" aria-current="page">Live Tracking</li>
+    <li class="breadcrumb-item active" aria-current="page">Karta</li>
   </ol>
 </nav>
 
 <div class="card border-0 shadow-lg rounded-4 mb-4" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
-  <div class="card-body p-5">
+  <div class="card-body p-4">
     <div class="d-flex justify-content-between align-items-center">
-      <div>
-        <h1 class="display-5 mb-2 text-white fw-bold">
-          <i class="bi bi-geo-alt-fill me-3"></i>Karta uživo
-        </h1>
-      </div>
+      <h1 class="mb-0 text-white">
+        <i class="bi bi-geo-alt-fill me-2"></i>Karta
+      </h1>
     </div>
   </div>
 </div>
@@ -36,37 +34,6 @@
 <div id="connection-status" class="connection-status" style="display: none;">
   <i class="bi bi-wifi-off me-2"></i>Povezivanje...
 </div>
-
-<div class="row g-4 mb-4">
-  <div class="col-md-4">
-    <div class="card border-0 shadow-sm rounded-4 stats-card hover-lift" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
-      <div class="card-body text-center p-4">
-        <i class="bi bi-train-front tram-icon text-white"></i>
-        <h3 class="mt-3 mb-1 fw-bold text-white" id="active-vehicles-count">0</h3>
-        <p class="mb-0 text-white opacity-75">Aktivnih vozila</p>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="card border-0 shadow-sm rounded-4 stats-card hover-lift" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
-      <div class="card-body text-center p-4">
-        <i class="bi bi-speedometer2 tram-icon text-white"></i>
-        <h3 class="mt-3 mb-1 fw-bold text-white" id="avg-speed">0</h3>
-        <p class="mb-0 text-white opacity-75">Prosječna brzina (km/h)</p>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="card border-0 shadow-sm rounded-4 stats-card hover-lift" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
-      <div class="card-body text-center p-4">
-        <i class="bi bi-diagram-3 tram-icon text-white"></i>
-        <h3 class="mt-3 mb-1 fw-bold text-white" id="active-lines">0</h3>
-        <p class="mb-0 text-white opacity-75">Aktivnih linija</p>
-      </div>
-    </div>
-  </div>
-</div>
-
 
 <div class="card border-0 shadow-sm rounded-4 mb-4" style="border-left: 4px solid #1e40af;">
   <div class="card-header bg-white border-bottom py-3">
@@ -96,6 +63,36 @@
       <div class="col-12 text-center text-muted py-5">
         <i class="bi bi-hourglass-split" style="font-size: 4rem; opacity: 0.3;"></i>
         <p class="mt-3 mb-0 fw-semibold">Učitavanje podataka o vozilima...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4" style="margin-top: 4px">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm rounded-4 stats-card hover-lift" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-train-front tram-icon text-white"></i>
+        <h3 class="mt-3 mb-1 fw-bold text-white" id="active-vehicles-count">0</h3>
+        <p class="mb-0 text-white opacity-75">Aktivnih vozila</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm rounded-4 stats-card hover-lift" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-speedometer2 tram-icon text-white"></i>
+        <h3 class="mt-3 mb-1 fw-bold text-white" id="avg-speed">0</h3>
+        <p class="mb-0 text-white opacity-75">Prosječna brzina (km/h)</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm rounded-4 stats-card hover-lift" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-diagram-3 tram-icon text-white"></i>
+        <h3 class="mt-3 mb-1 fw-bold text-white" id="active-lines">0</h3>
+        <p class="mb-0 text-white opacity-75">Aktivnih linija</p>
       </div>
     </div>
   </div>

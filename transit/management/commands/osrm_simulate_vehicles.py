@@ -153,7 +153,8 @@ class Command(BaseCommand):
                                 'longitude': float(vehicle.longitude),
                                 'speed': 0.0,
                                 'direction': vehicle.current_direction,
-                                'status': vehicle.status
+                                'status': vehicle.status,
+                                'line_color': vehicle.line.color
                             }
                         )
                         continue
@@ -196,7 +197,8 @@ class Command(BaseCommand):
                             'longitude': float(vehicle.longitude),
                             'speed': float(round(vehicle.speed, 1)),
                             'direction': vehicle.current_direction,
-                            'status': vehicle.status
+                            'status': vehicle.status,
+                            'line_color': vehicle.line.color
                         }
                     )
 
