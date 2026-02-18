@@ -13,7 +13,7 @@ urlpatterns = [
     path('<int:line_id>/delete/', views.line_delete, name='line_delete'),
 
     # stations
-    path('station/<int:station_id>/', views.station_detail, name='station_detail'),
+    path('stations/<int:station_id>/', views.station_detail, name='station_detail'),
     path('<int:line_id>/add-station/', views.add_station_to_line, name='add_station_to_line'),
     path('station/<int:station_id>/edit/', views.station_edit, name='station_edit'),
     path('station/<int:station_id>/delete/', views.station_delete, name='station_delete'),
