@@ -5,13 +5,14 @@ from django.utils import timezone
 from datetime import datetime, timedelta, date
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from accounts.models import CustomUser
 from django.db.models import Q
 from .forms import InfoPanelForm, LineForm, StationForm, AddStationToLineForm, RegenerateScheduleForm
 from django.core.management import call_command
 from io import StringIO
-
+from django.template.loader import render_to_string
+from weasyprint import HTML
 
 def apply_delay(schedule_time, line, current_date=None):
 
@@ -621,3 +622,73 @@ def regenerate_schedules(request, station_id):
         'station': station,
     }
     return render(request, 'transit/regenerate_schedule_form.html', context)
+
+def station_schedule_to_pdf(request, station_id):
+    station = get_object_or_404(Station, pk=station_id)
+
+    line_stations = (
+        LineStation.objects
+        .filter(station=station)
+        .select_related('line')
+        .order_by('line__number', 'direction')
+    )
+
+    lines_dict = {}
+
+    for ls in line_stations:
+        line_number = ls.line.number
+
+        if line_number not in lines_dict:
+            lines_dict[line_number] = {
+                'line': ls.line,
+                'outbound': {
+                    'WEEKDAY': [],
+                    'SATURDAY': [],
+                    'SUNDAY': [],
+                },
+                'inbound': {
+                    'WEEKDAY': [],
+                    'SATURDAY': [],
+                    'SUNDAY': [],
+                }
+            }
+
+        for dtype in ['WEEKDAY', 'SATURDAY', 'SUNDAY']:
+            schedules = (
+                Schedule.objects
+                .filter(line_station=ls, day_type=dtype)
+                .order_by('arrival_time')
+            )
+
+            if ls.direction == 'OUTBOUND':
+                lines_dict[line_number]['outbound'][dtype] = schedules
+            else:
+                lines_dict[line_number]['inbound'][dtype] = schedules
+
+    context = {
+        "station": station,
+        "lines_data": lines_dict.values(),
+        "hours": range(4, 25),
+        "day_map": [
+            ("Radni dan", "WEEKDAY"),
+            ("Subota", "SATURDAY"),
+            ("Nedjelja i blagdani", "SUNDAY"),
+        ],
+    }
+
+    html_string = render_to_string(
+        'transit/station_schedule_to_pdf.html',
+        context
+    )
+
+    pdf = HTML(
+        string=html_string,
+        base_url=request.build_absolute_uri()
+    ).write_pdf()
+
+    response = HttpResponse(pdf, content_type='application/pdf')
+    response['Content-Disposition'] = (
+        f'attachment; filename="raspored_{station.name}.pdf"'
+    )
+
+    return response

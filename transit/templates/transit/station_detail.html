@@ -231,6 +231,11 @@
       <h3 class="mb-0 fw-bold" style="color: #1e40af;">
         <i class="bi bi-calendar3 me-2"></i>Puni raspored
       </h3>
+      <a href="{% url 'transit:station_schedule_to_pdf' station.id %}"
+        class="btn btn-outline-danger btn-lg px-4 shadow-sm hover-lift"
+        style="transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+        <i class="bi bi-file-pdf me-2"></i>Preuzmi PDF
+      </a>
       {% if user.is_authenticated and user.role == 'ADMIN' %}
       <a href="{% url 'transit:regenerate_schedules' station.id %}" class="btn btn-warning btn-lg px-4 shadow-sm hover-lift" style="transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
         <i class="bi bi-arrow-clockwise me-2"></i>Regeneriraj raspored

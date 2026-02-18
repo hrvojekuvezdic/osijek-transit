@@ -33,4 +33,7 @@ urlpatterns = [
     path('info/', views.info_panel, name='info_panel'),
     path('info/create/', views.info_create, name='info_create'),
     path('info/delete/<int:info_id>/', views.info_delete, name='info_delete'),
+
+    # export to pdf
+    path('stations/<int:station_id>/pdf/', views.station_schedule_to_pdf, name='station_schedule_to_pdf'),
 ]

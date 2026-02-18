@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<style>
+@page {
+  size: A4 portrait;
+  margin: 1.5cm;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  font-size: 10pt;
+}
+
+.header {
+  text-align: center;
+  border-bottom: 2px solid #000;
+  padding-bottom: 8px;
+  margin-bottom: 15px;
+}
+
+.day-title {
+  font-size: 14pt;
+  font-weight: bold;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+}
+
+.line-section {
+  margin-bottom: 25px;
+  page-break-inside: avoid;
+}
+
+.line-title {
+  background: #000;
+  color: #fff;
+  padding: 6px 8px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.line-number {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-right: 10px;
+  color: #fff;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+
+th, td {
+  border: 1px solid #ccc;
+  padding: 4px;
+}
+
+th {
+  background: #f2f2f2;
+}
+
+.hour-cell {
+  font-weight: bold;
+  width: 8%;
+  text-align: center;
+  background: #fafafa;
+}
+
+.page-break {
+  page-break-before: always;
+}
+</style>
+</head>
+
+<body>
+
+{% for label, dtype in day_map %}
+
+  {% if not forloop.first %}
+    <div class="page-break"></div>
+  {% endif %}
+
+  <div class="header">
+    <div><strong>{{ station.name }}</strong></div>
+    <div>{{ station.address }}</div>
+  </div>
+
+  <div class="day-title">{{ label }}</div>
+
+  {% for data in lines_data %}
+  <div class="line-section">
+
+    <div class="line-title">
+      {{ data.line.name }}
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Sat</th>
+          <th>→ Polazak</th>
+          <th>← Dolazak</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        {% for hour in hours %}
+        <tr>
+          <td class="hour-cell">{{ hour|stringformat:"02d" }}</td>
+
+          <td>
+            {% if dtype == "WEEKDAY" %}
+              {% for s in data.outbound.WEEKDAY %}
+                {% if s.arrival_time.hour == hour %}
+                  {{ s.arrival_time|date:"i" }}
+                {% endif %}
+              {% endfor %}
+            {% elif dtype == "SATURDAY" %}
+              {% for s in data.outbound.SATURDAY %}
+                {% if s.arrival_time.hour == hour %}
+                  {{ s.arrival_time|date:"i" }}
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              {% for s in data.outbound.SUNDAY %}
+                {% if s.arrival_time.hour == hour %}
+                  {{ s.arrival_time|date:"i" }}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          </td>
+
+          <td>
+            {% if dtype == "WEEKDAY" %}
+              {% for s in data.inbound.WEEKDAY %}
+                {% if s.arrival_time.hour == hour %}
+                  {{ s.arrival_time|date:"i" }}
+                {% endif %}
+              {% endfor %}
+            {% elif dtype == "SATURDAY" %}
+              {% for s in data.inbound.SATURDAY %}
+                {% if s.arrival_time.hour == hour %}
+                  {{ s.arrival_time|date:"i" }}
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              {% for s in data.inbound.SUNDAY %}
+                {% if s.arrival_time.hour == hour %}
+                  {{ s.arrival_time|date:"i" }}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          </td>
+
+        </tr>
+        {% endfor %}
+
+      </tbody>
+    </table>
+
+  </div>
+  {% endfor %}
+
+{% endfor %}
+
+</body>
+</html>
