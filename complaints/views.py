@@ -60,6 +60,10 @@ def complaint_take(request, complaint_id):
 
     complaint = get_object_or_404(Complaint, pk=complaint_id, status='OPEN')
 
+    if complaint.status != 'OPEN':
+        messages.error(request, 'Žalba je već preuzeta.')
+        return redirect('complaints:list')
+
     complaint.assigned_admin = request.user
     complaint.status = 'IN_PROGRESS'
     complaint.save()
