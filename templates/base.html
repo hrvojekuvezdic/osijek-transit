@@ -257,12 +257,19 @@
                       <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">
                         <i class="bi bi-person me-2"></i>Profil
                       </a></li>
-                      {% if user.role == 'DRIVER' %}
+                      {% if user.role == 'DRIVER' or user.role == 'ADMIN' %}
                       <li><a class="dropdown-item" href="{% url 'delays:create' %}">
                         <i class="bi bi-exclamation-triangle me-2"></i>Prijavi kašnjenje
                       </a></li>
+                      {% endif %}
+                      {% if user.role == 'DRIVER' %}
                       <li><a class="dropdown-item" href="{% url 'transit:assign_vehicle' %}">
                         <i class="bi bi-key me-2"></i>Preuzmi vozilo
+                      </a></li>
+                      {% endif %}
+                      {% if user.role == 'DRIVER' or user.role == 'ADMIN' %}
+                      <li><a class="dropdown-item" href="{% url 'transit:vehicle_list' %}">
+                        <i class="bi bi-list-ul me-2"></i>Sva vozila
                       </a></li>
                       {% endif %}
                       <li><hr class="dropdown-divider"></li>
