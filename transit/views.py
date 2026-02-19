@@ -424,7 +424,7 @@ def line_edit(request, line_id):
         if form.is_valid():
             form.save()
             messages.success(request, f'Linija {line.number} uspješno ažurirana!')
-            return redirect('transit:line_list')
+            return redirect('transit:line_detail', line.number)
     else:
         form = LineForm(instance=line)
 
