@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}{{ station.name }} - Osijek Transit{% endblock %}
 
 {% block content %}
@@ -72,11 +73,19 @@
       <h3 class="mb-0 fw-bold" style="color: #1e40af;">
         <i class="bi bi-clock-history me-2"></i>Sljedeći dolasci
       </h3>
-      <div class="text-end">
-        <small class="text-muted d-block">{{ day_type }}</small>
-        <small class="text-muted">
-          <i class="bi bi-clock me-1"></i>{{ current_time|time:"H:i" }}
-        </small>
+      <div class="d-flex align-items-center gap-3">
+        <div class="text-end">
+          <small class="text-muted d-block">{{ day_type }}</small>
+          <small class="text-muted">
+            <i class="bi bi-clock me-1"></i>{{ current_time|time:"H:i" }}
+          </small>
+        </div>
+        <button
+          class="btn btn-outline-primary shadow-sm"
+          onclick="shareStation('{{ station.name }}', '{% url 'transit:station_detail' station.id %}')"
+          title="Podijeli stanicu">
+          <i class="bi bi-share me-2"></i>Podijeli
+        </button>
       </div>
     </div>
 
@@ -432,6 +441,22 @@
     {% endfor %}
   </div>
 </div>
-{% endif %}
 
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999;">
+  <div id="copyToast" class="toast align-items-center text-white border-0 rounded-3 shadow"
+       role="alert" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold">
+        <i class="bi bi-check-circle me-2"></i>Link kopiran u međuspremnik!
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto"
+              data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+{% endif %}
+{% block extra_js %}
+  <script src="{% static 'transit/js/share.js' %}"></script>
+{% endblock %}
 {% endblock %}
