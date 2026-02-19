@@ -14,7 +14,7 @@ urlpatterns = [
 
     # stations
     path('stations/<int:station_id>/', views.station_detail, name='station_detail'),
-    path('<int:line_id>/add-station/', views.add_station_to_line, name='add_station_to_line'),
+    path('<int:line_id>/add-station/', views.station_add_to_line, name='station_add_to_line'),
     path('stations/<int:station_id>/edit/', views.station_edit, name='station_edit'),
     path('stations/<int:station_id>/delete/', views.station_delete, name='station_delete'),
 
@@ -39,7 +39,7 @@ urlpatterns = [
     path('stations/<int:station_id>/pdf/', views.station_schedule_to_pdf, name='station_schedule_to_pdf'),
 
     # vehicles
-    path('vehicles/assign/', views.assign_vehicle, name='assign_vehicle'),
+    path('vehicles/assign/', views.vehicle_assign, name='vehicle_assign'),
     path('vehicles/', views.vehicle_list, name='vehicle_list'),
     path('vehicles/create/', views.vehicle_create, name='vehicle_create'),
     path('vehicles/<int:vehicle_id>/delete/', views.vehicle_delete, name='vehicle_delete'),

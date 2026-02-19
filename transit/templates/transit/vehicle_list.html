@@ -18,7 +18,7 @@
       </a>
     {% endif %}
     {% if user.role in 'DRIVER' %}
-    <a href="{% url 'transit:assign_vehicle' %}" class="btn btn-light btn-lg shadow-sm">
+    <a href="{% url 'transit:vehicle_assign' %}" class="btn btn-light btn-lg shadow-sm">
       <i class="bi bi-key me-2"></i>Preuzmi vozilo
     </a>
     {% endif %}

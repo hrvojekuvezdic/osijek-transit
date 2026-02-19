@@ -91,8 +91,8 @@ class TransitStationPermissionsTests(TestCase):
     # Pass criteria: Only admin can add station to line.
     #                Anon is redirected to login.
     #                Passenger and driver are redirected to line detail.
-    def test_add_station_to_line_accessible_to_admin(self):
-        url = reverse('transit:add_station_to_line', args=[self.line.id])
+    def test_station_add_to_line_accessible_to_admin(self):
+        url = reverse('transit:station_add_to_line', args=[self.line.id])
 
         form_data = {
             'name': 'Nova Stanica',
@@ -124,7 +124,7 @@ class TransitStationPermissionsTests(TestCase):
         self.login_admin()
         resp_admin_get = self.client.get(url)
         self.assertEqual(resp_admin_get.status_code, 200)
-        self.assertTemplateUsed(resp_admin_get, 'transit/add_station_to_line_form.html')
+        self.assertTemplateUsed(resp_admin_get, 'transit/station_add_to_line_form.html')
 
         # admin POST
         initial_station_count = Station.objects.count()

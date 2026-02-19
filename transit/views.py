@@ -448,7 +448,7 @@ def line_delete(request, line_id):
 
 
 @login_required
-def add_station_to_line(request, line_id):
+def station_add_to_line(request, line_id):
     if request.user.role != CustomUser.UserRole.ADMIN:
         return redirect('transit:line_detail', line_id=line_id)
 
@@ -517,7 +517,7 @@ def add_station_to_line(request, line_id):
         'form': form,
         'line': line,
     }
-    return render(request, 'transit/add_station_to_line_form.html', context)
+    return render(request, 'transit/station_add_to_line_form.html', context)
 
 
 @login_required
@@ -711,7 +711,7 @@ def station_schedule_to_pdf(request, station_id):
     return response
 
 @login_required
-def assign_vehicle(request):
+def vehicle_assign(request):
     if not request.user.role == 'DRIVER':
         return redirect('home:home')
 
@@ -724,7 +724,7 @@ def assign_vehicle(request):
                 driver_assigned_at=None
             )
             messages.success(request, 'Vozilo uspješno oslobođeno.')
-            return redirect('transit:assign_vehicle')
+            return redirect('transit:vehicle_assign')
 
         form = AssignVehicleForm(request.POST)
         if form.is_valid():
@@ -741,11 +741,11 @@ def assign_vehicle(request):
             vehicle.save()
 
             messages.success(request, f'Preuzeli ste vozilo {vehicle.vehicle_id}.')
-            return redirect('transit:assign_vehicle')
+            return redirect('transit:vehicle_assign')
     else:
         form = AssignVehicleForm()
 
-    return render(request, 'transit/assign_vehicle.html', {
+    return render(request, 'transit/vehicle_assign.html', {
         'my_vehicle': my_vehicle,
         'form': form,
     })
