@@ -343,6 +343,23 @@ def info_panel(request):
     }
     return render(request, 'transit/info_panel.html', context)
 
+def info_detail(request, info_id):
+    info = get_object_or_404(
+        InfoPanel.objects.select_related('line', 'created_by'),
+        pk=info_id
+    )
+
+    related_infos = InfoPanel.objects.filter(
+        is_active=True,
+        line=info.line
+    ).exclude(pk=info_id).order_by('-priority', '-created_at')[:3]
+
+    context = {
+        'info': info,
+        'related_infos': related_infos,
+    }
+    return render(request, 'transit/info_detail.html', context)
+
 
 @login_required
 def info_create(request):

@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% block title %}{{ info.title }} — Osijek Transit{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb bg-white rounded-3 p-3 shadow-sm">
+    <li class="breadcrumb-item">
+      <a href="{% url 'home:home' %}" class="text-decoration-none" style="color: #1e40af;">
+        <i class="bi bi-house-door me-1"></i>Početna
+      </a>
+    </li>
+    <li class="breadcrumb-item">
+      <a href="{% url 'transit:info_panel' %}" class="text-decoration-none" style="color: #1e40af;">
+        Info Panel
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ info.title }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+
+  <div class="col-lg-8">
+
+    <div class="card border-0 shadow-lg rounded-4 mb-4"
+         style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+          <div class="d-flex gap-2">
+            {% if info.info_type == 'INFO' %}
+              <span class="badge bg-info px-3 py-2">
+                <i class="bi bi-info-circle me-1"></i>{{ info.get_info_type_display }}
+              </span>
+            {% elif info.info_type == 'WARNING' %}
+              <span class="badge bg-warning text-dark px-3 py-2">
+                <i class="bi bi-exclamation-triangle me-1"></i>{{ info.get_info_type_display }}
+              </span>
+            {% elif info.info_type == 'MAINTENANCE' %}
+              <span class="badge bg-secondary px-3 py-2">
+                <i class="bi bi-tools me-1"></i>{{ info.get_info_type_display }}
+              </span>
+            {% elif info.info_type == 'EVENT' %}
+              <span class="badge bg-success px-3 py-2">
+                <i class="bi bi-calendar-event me-1"></i>{{ info.get_info_type_display }}
+              </span>
+            {% endif %}
+
+            {% if info.priority == 'HIGH' %}
+              <span class="badge bg-danger px-3 py-2">
+                <i class="bi bi-arrow-up-circle me-1"></i>Visoki prioritet
+              </span>
+            {% elif info.priority == 'MEDIUM' %}
+              <span class="badge bg-warning text-dark px-3 py-2">
+                <i class="bi bi-dash-circle me-1"></i>Srednji prioritet
+              </span>
+            {% else %}
+              <span class="badge bg-light text-dark px-3 py-2">
+                <i class="bi bi-arrow-down-circle me-1"></i>Nizak prioritet
+              </span>
+            {% endif %}
+          </div>
+
+          {% if info.is_currently_active %}
+            <span class="badge bg-success px-3 py-2">
+              <i class="bi bi-check-circle me-1"></i>Aktivna
+            </span>
+          {% else %}
+            <span class="badge bg-secondary px-3 py-2">
+              <i class="bi bi-x-circle me-1"></i>Neaktivna
+            </span>
+          {% endif %}
+        </div>
+
+        <h1 class="text-white fw-bold mb-0">{{ info.title }}</h1>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3" style="color: #1e40af;">
+          <i class="bi bi-text-paragraph me-2"></i>Opis
+        </h5>
+        <p class="mb-0 fs-6 lh-lg">{{ info.description }}</p>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-4" style="color: #1e40af;">
+          <i class="bi bi-info-square me-2"></i>Detalji
+        </h5>
+
+        <div class="row g-3">
+
+          {% if info.line %}
+          <div class="col-md-6">
+            <div class="bg-light rounded-3 p-3">
+              <small class="text-muted text-uppercase fw-semibold d-block mb-2"
+                     style="font-size: 0.7rem; letter-spacing: 0.05em;">Linija</small>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge text-white px-3 py-2"
+                      style="background-color: {{ info.line.color }};">
+                  {{ info.line.number }}
+                </span>
+                <span class="fw-semibold">{{ info.line.name }}</span>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if user.role == 'ADMIN' %}
+
+          <div class="col-md-6">
+            <div class="bg-light rounded-3 p-3">
+              <small class="text-muted text-uppercase fw-semibold d-block mb-2"
+                     style="font-size: 0.7rem; letter-spacing: 0.05em;">Stvorio</small>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-person-circle text-muted"></i>
+                <span class="fw-semibold">
+                  {{ info.created_by.username|default:"—" }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {% endif %}
+
+          <div class="col-md-6">
+            <div class="bg-light rounded-3 p-3">
+              <small class="text-muted text-uppercase fw-semibold d-block mb-2"
+                     style="font-size: 0.7rem; letter-spacing: 0.05em;">Početak</small>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-calendar-check text-success"></i>
+                <span class="fw-semibold">{{ info.start_date|date:"d.m.Y H:i" }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="bg-light rounded-3 p-3">
+              <small class="text-muted text-uppercase fw-semibold d-block mb-2"
+                     style="font-size: 0.7rem; letter-spacing: 0.05em;">Kraj</small>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-calendar-x text-danger"></i>
+                <span class="fw-semibold">
+                  {% if info.end_date %}
+                    {{ info.end_date|date:"d.m.Y H:i" }}
+                  {% else %}
+                    <span class="text-muted fst-italic">Nije definiran</span>
+                  {% endif %}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="bg-light rounded-3 p-3">
+              <small class="text-muted text-uppercase fw-semibold d-block mb-2"
+                     style="font-size: 0.7rem; letter-spacing: 0.05em;">Kreirano</small>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-clock text-muted"></i>
+                <span class="fw-semibold">{{ info.created_at|date:"d.m.Y H:i" }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="bg-light rounded-3 p-3">
+              <small class="text-muted text-uppercase fw-semibold d-block mb-2"
+                     style="font-size: 0.7rem; letter-spacing: 0.05em;">Zadnja izmjena</small>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-pencil-square text-muted"></i>
+                <span class="fw-semibold">{{ info.updated_at|date:"d.m.Y H:i" }}</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    {% if user.is_authenticated and user.role == 'ADMIN' %}
+    <div class="card border-0 shadow-sm rounded-4 border-danger">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3 text-danger">
+          <i class="bi bi-shield-lock me-2"></i>Admin akcije
+        </h5>
+        <form method="post" action="{% url 'transit:info_delete' info.id %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger px-4"
+                  onclick="return confirm('Sigurno želite obrisati ovu obavijest?')">
+            <i class="bi bi-trash me-2"></i>Obriši obavijest
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <div class="col-lg-4">
+
+    <div class="mb-4">
+      <a href="{% url 'transit:info_panel' %}" class="btn btn-outline-primary w-100 btn-lg rounded-3">
+        <i class="bi bi-arrow-left me-2"></i>Sve obavijesti
+      </a>
+    </div>
+
+    {% if info.line %}
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3 text-muted text-uppercase"
+            style="font-size: 0.75rem; letter-spacing: 0.05em;">Povezana linija</h6>
+        <a href="{% url 'transit:line_detail' info.line.id %}"
+           class="text-decoration-none d-flex align-items-center gap-3">
+          <span class="badge text-white px-3 py-2 fs-6"
+                style="background-color: {{ info.line.color }};">
+            {{ info.line.number }}
+          </span>
+          <div>
+            <div class="fw-bold" style="color: #1e40af;">{{ info.line.name }}</div>
+            <small class="text-muted">Pogledaj liniju →</small>
+          </div>
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if related_infos %}
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3 text-muted text-uppercase"
+            style="font-size: 0.75rem; letter-spacing: 0.05em;">
+          Ostale obavijesti
+          {% if info.line %}za liniju {{ info.line.number }}{% endif %}
+        </h6>
+        <div class="d-flex flex-column gap-3">
+          {% for related in related_infos %}
+          <a href="{% url 'transit:info_detail' related.id %}"
+             class="text-decoration-none">
+            <div class="bg-light rounded-3 p-3 hover-lift"
+                 style="transition: all 0.2s ease;">
+              <div class="fw-semibold small mb-1" style="color: #1e40af;">
+                {{ related.title }}
+              </div>
+              <small class="text-muted">
+                {{ related.start_date|date:"d.m.Y" }}
+              </small>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+{% endblock %}

@@ -31,6 +31,7 @@ urlpatterns = [
 
     # info panel
     path('info/', views.info_panel, name='info_panel'),
+    path('info/<int:info_id>/', views.info_detail, name='info_detail'),
     path('info/create/', views.info_create, name='info_create'),
     path('info/delete/<int:info_id>/', views.info_delete, name='info_delete'),
 
