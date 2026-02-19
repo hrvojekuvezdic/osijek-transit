@@ -1,5 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect, reverse
-from .models import Line, LineStation, Schedule, Station, FavoriteLine, FavoriteStation, Route, InfoPanel
+from .models import Line, LineStation, Schedule, Station, FavoriteLine, FavoriteStation, Route, InfoPanel, Vehicle
 from delays.models import Delay
 from django.utils import timezone
 from datetime import datetime, timedelta, date
@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.http import JsonResponse, HttpResponse
 from accounts.models import CustomUser
 from django.db.models import Q
-from .forms import InfoPanelForm, LineForm, StationForm, AddStationToLineForm, RegenerateScheduleForm
+from .forms import InfoPanelForm, LineForm, StationForm, AddStationToLineForm, RegenerateScheduleForm, AssignVehicleForm
 from django.core.management import call_command
 from io import StringIO
 from django.template.loader import render_to_string
@@ -692,3 +692,44 @@ def station_schedule_to_pdf(request, station_id):
     )
 
     return response
+
+@login_required
+def assign_vehicle(request):
+    if request.user.role not in ('DRIVER', 'ADMIN'):
+        messages.error(request, 'Nemate ovlasti.')
+        return redirect('home:home')
+
+    my_vehicle = Vehicle.objects.filter(driver=request.user).first()
+
+    if request.method == 'POST':
+        if 'release' in request.POST:
+            Vehicle.objects.filter(driver=request.user).update(
+                driver=None,
+                driver_assigned_at=None
+            )
+            messages.success(request, 'Vozilo uspješno oslobođeno.')
+            return redirect('transit:assign_vehicle')
+
+        form = AssignVehicleForm(request.POST)
+        if form.is_valid():
+            vehicle = form.cleaned_data['vehicle']
+
+            Vehicle.objects.filter(driver=request.user).update(
+                driver=None,
+                driver_assigned_at=None
+            )
+
+            vehicle.driver = request.user
+            vehicle.driver_assigned_at = timezone.now()
+            vehicle.status = 'ACTIVE'
+            vehicle.save()
+
+            messages.success(request, f'Preuzeli ste vozilo {vehicle.vehicle_id}.')
+            return redirect('transit:assign_vehicle')
+    else:
+        form = AssignVehicleForm()
+
+    return render(request, 'transit/assign_vehicle.html', {
+        'my_vehicle': my_vehicle,
+        'form': form,
+    })

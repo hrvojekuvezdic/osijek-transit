@@ -137,6 +137,7 @@ function createPopupContent(vehicle) {
       <small class="text-muted">${vehicle.line_name}</small>
       <hr class="my-2">
       <div style="text-align: left;">
+        <strong>Vozač:</strong> ${vehicle.driver}<br>
         <strong>Brzina:</strong> ${Math.round(vehicle.speed)} km/h<br>
         <strong>Smjer:</strong> ${vehicle.direction === "OUTBOUND" ? "POLAZAK" : "DOLAZAK"}<br>
         <strong>Status:</strong> <span class="badge bg-success">${vehicle.status === "ACTIVE" ? "AKTIVAN" : "NEAKTIVAN"}</span>

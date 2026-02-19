@@ -1,5 +1,5 @@
 from django import forms
-from .models import InfoPanel, Line, Station, LineStation, Schedule
+from .models import InfoPanel, Line, Station, LineStation, Schedule, Vehicle
 
 class InfoPanelForm(forms.ModelForm):
     class Meta:
@@ -61,3 +61,18 @@ class RegenerateScheduleForm(forms.Form):
                 station=station
             ).values_list('line_id', flat=True).distinct()
             self.fields['line'].queryset = Line.objects.filter(id__in=line_ids)
+
+class AssignVehicleForm(forms.Form):
+    vehicle = forms.ModelChoiceField(
+        queryset=Vehicle.objects.none(),
+        label='Odaberi vozilo',
+        empty_label='-- Odaberi vozilo --',
+        widget=forms.Select(attrs={'class': 'form-select form-select-lg'})
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['vehicle'].queryset = Vehicle.objects.filter(
+            driver=None,
+            status__in=['ACTIVE', 'INACTIVE']
+        ).select_related('line').order_by('line__number')

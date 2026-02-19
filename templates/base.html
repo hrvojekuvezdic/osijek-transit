@@ -261,6 +261,9 @@
                       <li><a class="dropdown-item" href="{% url 'delays:create' %}">
                         <i class="bi bi-exclamation-triangle me-2"></i>Prijavi kašnjenje
                       </a></li>
+                      <li><a class="dropdown-item" href="{% url 'transit:assign_vehicle' %}">
+                        <i class="bi bi-key me-2"></i>Preuzmi vozilo
+                      </a></li>
                       {% endif %}
                       <li><hr class="dropdown-divider"></li>
                       <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}">

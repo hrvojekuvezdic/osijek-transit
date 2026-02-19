@@ -154,7 +154,8 @@ class Command(BaseCommand):
                                 'speed': 0.0,
                                 'direction': vehicle.current_direction,
                                 'status': vehicle.status,
-                                'line_color': vehicle.line.color
+                                'line_color': vehicle.line.color,
+                                'driver': vehicle.driver.username if vehicle.driver else None,
                             }
                         )
                         continue
@@ -185,6 +186,7 @@ class Command(BaseCommand):
                         vehicle.heading = calculate_heading(current_point, next_point)
 
                     vehicle.save()
+                    vehicle.refresh_from_db()
 
                     async_to_sync(channel_layer.group_send)(
                         'vehicle_tracking',
@@ -198,7 +200,8 @@ class Command(BaseCommand):
                             'speed': float(round(vehicle.speed, 1)),
                             'direction': vehicle.current_direction,
                             'status': vehicle.status,
-                            'line_color': vehicle.line.color
+                            'line_color': vehicle.line.color,
+                            'driver': vehicle.driver.username if vehicle.driver else None,
                         }
                     )
 

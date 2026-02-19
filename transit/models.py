@@ -164,8 +164,18 @@ class Vehicle(models.Model):
         default='OUTBOUND'
     )
 
+    driver = models.ForeignKey(
+        CustomUser,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='driven_vehicles',
+        limit_choices_to={'role': 'DRIVER'}
+    )
+    driver_assigned_at = models.DateTimeField(null=True, blank=True)
+
     def __str__(self):
-        return f"{self.vehicle_id} - Line {self.line.number}"
+        return f"Linija {self.line.number} - {self.vehicle_id}"
 
 
 class InfoPanel(models.Model):

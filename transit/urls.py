@@ -36,4 +36,7 @@ urlpatterns = [
 
     # export to pdf
     path('stations/<int:station_id>/pdf/', views.station_schedule_to_pdf, name='station_schedule_to_pdf'),
+
+    # vehicles
+    path('vehicles/assign/', views.assign_vehicle, name='assign_vehicle'),
 ]

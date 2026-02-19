@@ -40,6 +40,7 @@ class VehicleTrackingConsumer(WebsocketConsumer):
                 'direction': vehicle.current_direction,
                 'status': vehicle.status,
                 'line_color': vehicle.line.color,
+                'driver': vehicle.driver.username if vehicle.driver else None,
             })
 
         self.send(text_data=json.dumps({
@@ -61,4 +62,5 @@ class VehicleTrackingConsumer(WebsocketConsumer):
             'direction': event['direction'],
             'status': event['status'],
             'line_color': event['line_color'],
+            'driver': event['driver'],
         }))
