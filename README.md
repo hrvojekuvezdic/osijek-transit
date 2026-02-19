@@ -9,7 +9,11 @@
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5%2E3-purple)
 ![WebSockets](https://img.shields.io/badge/WebSockets-Channels-orange)
 
-<img width="1908" height="940" alt="Image" src="https://github.com/user-attachments/assets/73bd449b-5aff-432d-bcc2-045261121551" />
+<img width="1908" height="940" alt="Image" src="https://gitlab.com/-/project/78308694/uploads/5ab5ffae72799e213f17f081e2ef0765/Screenshot_2026-02-19_at_19-28-25_Po%C4%8Detna_-_Osijek_Transit.png" />
+
+<img width="1908" height="940" alt="Image" src="https://gitlab.com/-/project/78308694/uploads/b7ae2664bfc624a86ba7cc49456956a2/Screenshot_2026-02-19_at_19-38-42_1_-_Zeleno_polje_-_Vi%C5%A1njevac_-_Osijek_Transit.png" />
+
+<img width="1908" height="940" alt="Image" src="https://gitlab.com/-/project/78308694/uploads/2bea68d8c852a9cc35ef4f0e9e0ebdff/Screenshot_2026-02-19_at_19-37-10_Live_Tracking_-_Osijek_Transit.png" />
 
 ---
 
