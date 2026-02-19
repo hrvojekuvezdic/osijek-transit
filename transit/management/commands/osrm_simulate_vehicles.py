@@ -129,6 +129,8 @@ class Command(BaseCommand):
 
                 for vehicle_id, data in vehicle_positions.items():
                     vehicle = data['vehicle']
+                    vehicle.refresh_from_db(fields=['driver', 'status'])
+
                     waypoints = data['waypoints']
                     current_index = data['current_index']
                     base_speed = data['base_speed']
@@ -140,7 +142,7 @@ class Command(BaseCommand):
 
                     if current_time < station_wait_until:
                         vehicle.speed = 0
-                        vehicle.save()
+                        vehicle.save(update_fields=['speed'])
 
                         async_to_sync(channel_layer.group_send)(
                             'vehicle_tracking',
@@ -185,8 +187,7 @@ class Command(BaseCommand):
                         next_point = waypoints[next_index]
                         vehicle.heading = calculate_heading(current_point, next_point)
 
-                    vehicle.save()
-                    vehicle.refresh_from_db()
+                    vehicle.save(update_fields=['latitude', 'longitude', 'speed', 'heading'])
 
                     async_to_sync(channel_layer.group_send)(
                         'vehicle_tracking',
