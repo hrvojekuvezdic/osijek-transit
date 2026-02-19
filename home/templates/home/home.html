@@ -80,7 +80,7 @@
   </div>
 </div>
 
-{% if user.is_authenticated and favorite_stations %}
+{% if user.role == 'PASSENGER' and favorite_stations %}
 <div class="mb-5">
   <div class="d-flex align-items-center mb-4">
     <h2 class="mb-0 fw-bold" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Omiljene stanice</h2>
@@ -168,7 +168,7 @@
 {% endif %}
 
 
-{% if user.is_authenticated and favorite_lines %}
+{% if user.role == 'PASSENGER' and favorite_lines %}
 <div class="mb-5">
   <div class="d-flex align-items-center mb-4">
     <h2 class="mb-0 fw-bold" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Omiljene linije</h2>
