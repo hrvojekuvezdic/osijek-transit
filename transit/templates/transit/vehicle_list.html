@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Vozila — Osijek Transit{% endblock %}
+
+{% block content %}
+
+<div class="card border-0 shadow-lg rounded-4 mb-4"
+     style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+  <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h1 class="text-white mb-1 fw-bold">
+        <i class="bi bi-bus-front-fill me-2"></i>Vozila
+      </h1>
+      <p class="text-white opacity-75 mb-0">Pregled svih vozila i vozača</p>
+    </div>
+    {% if user.role in 'DRIVER,ADMIN' %}
+    <a href="{% url 'transit:assign_vehicle' %}" class="btn btn-light btn-lg shadow-sm">
+      <i class="bi bi-key me-2"></i>Preuzmi vozilo
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="card-body p-4">
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="bg-light rounded-3 p-3 text-center">
+            <div class="fw-bold fs-4" style="color: #1e40af;">{{ total_count }}</div>
+            <small class="text-muted">Ukupno vozila</small>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bg-light rounded-3 p-3 text-center">
+            <div class="fw-bold fs-4 text-success">{{ active_count }}</div>
+            <small class="text-muted">Aktivnih</small>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bg-light rounded-3 p-3 text-center">
+            <div class="fw-bold fs-4" style="color: #f59e0b;">{{ with_driver_count }}</div>
+            <small class="text-muted">S vozačem</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr style="background: #f8f9fa;">
+            <th class="fw-semibold text-muted" style="font-size: 0.85rem;">VOZILO</th>
+            <th class="fw-semibold text-muted" style="font-size: 0.85rem;">LINIJA</th>
+            <th class="fw-semibold text-muted" style="font-size: 0.85rem;">STATUS</th>
+            <th class="fw-semibold text-muted" style="font-size: 0.85rem;">VOZAČ</th>
+            <th class="fw-semibold text-muted" style="font-size: 0.85rem;">PREUZETO</th>
+            <th class="fw-semibold text-muted" style="font-size: 0.85rem;">SMJER</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for vehicle in vehicles %}
+          <tr>
+            <td>
+              <span class="fw-bold">{{ vehicle.vehicle_id }}</span>
+            </td>
+            <td>
+              <span class="badge text-white px-2 py-1 me-1"
+                    style="background-color: {{ vehicle.line.color }};">
+                {{ vehicle.line.number }}
+              </span>
+              <small class="text-muted">{{ vehicle.line.name }}</small>
+            </td>
+            <td>
+              {% if vehicle.status == 'ACTIVE' %}
+                <span class="badge bg-success">Aktivno</span>
+              {% elif vehicle.status == 'INACTIVE' %}
+                <span class="badge bg-secondary">Neaktivno</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">Održavanje</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if vehicle.driver %}
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-person-circle text-muted"></i>
+                  <span class="fw-semibold">{{ vehicle.driver.username }}</span>
+                </div>
+              {% else %}
+                <span class="text-muted fst-italic">
+                  <i class="bi bi-dash-circle me-1"></i>Nema vozača
+                </span>
+              {% endif %}
+            </td>
+            <td>
+              {% if vehicle.driver_assigned_at %}
+                <small class="text-muted">{{ vehicle.driver_assigned_at|date:"d.m.Y H:i" }}</small>
+              {% else %}
+                <small class="text-muted">—</small>
+              {% endif %}
+            </td>
+            <td>
+              {% if vehicle.current_direction == 'OUTBOUND' %}
+                <span class="badge bg-light text-dark">
+                  <i class="bi bi-arrow-right me-1"></i>Polazak
+                </span>
+              {% else %}
+                <span class="badge bg-light text-dark">
+                  <i class="bi bi-arrow-left me-1"></i>Dolazak
+                </span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-5">
+              <i class="bi bi-bus-front text-muted" style="font-size: 3rem; opacity: 0.3;"></i>
+              <p class="mt-2 text-muted mb-0">Nema vozila u sustavu</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -733,3 +733,18 @@ def assign_vehicle(request):
         'my_vehicle': my_vehicle,
         'form': form,
     })
+
+@login_required
+def vehicle_list(request):
+    if request.user.role not in ('DRIVER', 'ADMIN'):
+        messages.error(request, 'Nemate ovlasti.')
+        return redirect('home:home')
+
+    vehicles = Vehicle.objects.select_related('line', 'driver').order_by('line__number', 'vehicle_id')
+
+    return render(request, 'transit/vehicle_list.html', {
+        'vehicles': vehicles,
+        'total_count': vehicles.count(),
+        'active_count': vehicles.filter(status='ACTIVE').count(),
+        'with_driver_count': vehicles.filter(driver__isnull=False).count(),
+    })

@@ -39,4 +39,5 @@ urlpatterns = [
 
     # vehicles
     path('vehicles/assign/', views.assign_vehicle, name='assign_vehicle'),
+    path('vehicles/', views.vehicle_list, name='vehicle_list'),
 ]
