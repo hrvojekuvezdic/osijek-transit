@@ -211,8 +211,8 @@ def station_detail(request, station_id):
                 delayed_time, delay_mins = apply_delay(schedule.arrival_time, ls.line, current_date)
                 schedules_with_delay.append({
                     'original_time': schedule.arrival_time,
-                    'arrival_time': delayed_time,
-                    'delay_minutes': delay_mins,
+                    'arrival_time': schedule.arrival_time,
+                    'delay_minutes': 0,
                 })
 
             all_day_types[dtype] = schedules_with_delay
