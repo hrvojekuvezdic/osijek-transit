@@ -7,4 +7,5 @@ urlpatterns = [
     path('lines/', include('transit.urls')),
     path('delays/', include('delays.urls')),
     path('accounts/', include('accounts.urls')),
+    path('complaints/', include('complaints.urls')),
 ]

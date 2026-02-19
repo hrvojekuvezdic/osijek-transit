@@ -14,6 +14,7 @@ from channels.routing import ProtocolTypeRouter, URLRouter
 from channels.auth import AuthMiddlewareStack
 import delays.routing
 import transit.routing
+import complaints.routing
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'osijek_transit.settings')
 
@@ -22,7 +23,8 @@ application = ProtocolTypeRouter({
     'websocket': AuthMiddlewareStack(
         URLRouter(
             delays.routing.websocket_urlpatterns +
-            transit.routing.websocket_urlpatterns
+            transit.routing.websocket_urlpatterns +
+            complaints.routing.websocket_urlpatterns
         )
     ),
 })

@@ -257,6 +257,11 @@
                       <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">
                         <i class="bi bi-person me-2"></i>Profil
                       </a></li>
+                      {% if user.role == 'PASSENGER' %}
+                      <li><a class="dropdown-item" href="{% url 'complaints:create' %}">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Podnesi žalbu
+                      </a></li>
+                      {% endif %}
                       {% if user.role == 'DRIVER' or user.role == 'ADMIN' %}
                       <li><a class="dropdown-item" href="{% url 'delays:create' %}">
                         <i class="bi bi-exclamation-triangle me-2"></i>Prijavi kašnjenje
@@ -275,6 +280,9 @@
                       {% if user.role == 'ADMIN' %}
                       <li><a class="dropdown-item" href="{% url 'transit:vehicle_create' %}">
                         <i class="bi bi-bus-front me-2"></i>Dodaj vozilo
+                      </a></li>
+                      <li><a class="dropdown-item" href="{% url 'complaints:list' %}">
+                        <i class="bi bi-person me-2"></i>Žalbe
                       </a></li>
                       <li><a class="dropdown-item" href="{% url 'admin:index' %}">
                         <i class="bi bi-list-ul me-2"></i>Admin sučelje

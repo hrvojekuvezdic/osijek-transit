@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Moje žalbe — Osijek Transit{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb bg-white rounded-3 p-3 shadow-sm">
+    <li class="breadcrumb-item">
+      <a href="{% url 'home:home' %}" class="text-decoration-none" style="color: #1e40af;">
+        <i class="bi bi-house-door me-1"></i>Početna
+      </a>
+    </li>
+    <li class="breadcrumb-item active">Moje žalbe</li>
+  </ol>
+</nav>
+
+<div class="card border-0 shadow-lg rounded-4 mb-4"
+     style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+  <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h1 class="text-white fw-bold mb-1">
+        <i class="bi bi-exclamation-circle-fill me-2"></i>Moje žalbe
+      </h1>
+      <p class="text-white opacity-75 mb-0">Pregled svih vaših žalbi</p>
+    </div>
+    <a href="{% url 'complaints:create' %}" class="btn btn-light btn-lg shadow-sm">
+      <i class="bi bi-plus-circle me-2"></i>Nova žalba
+    </a>
+  </div>
+</div>
+
+{% if complaints %}
+<div class="row g-3">
+  {% for complaint in complaints %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 h-100">
+      <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          {% if complaint.status == 'OPEN' %}
+            <span class="badge bg-danger px-3 py-2">
+              <i class="bi bi-clock me-1"></i>Čeka odgovor
+            </span>
+          {% elif complaint.status == 'IN_PROGRESS' %}
+            <span class="badge bg-warning text-dark px-3 py-2">
+              <i class="bi bi-chat-dots me-1"></i>U tijeku
+            </span>
+          {% else %}
+            <span class="badge bg-success px-3 py-2">
+              <i class="bi bi-check-circle me-1"></i>Riješena
+            </span>
+          {% endif %}
+          <small class="text-muted">{{ complaint.created_at|date:"d.m.Y" }}</small>
+        </div>
+
+        <h6 class="fw-bold mb-1">{{ complaint.title }}</h6>
+        <small class="text-muted d-block mb-3">
+          <i class="bi bi-tag me-1"></i>{{ complaint.get_category_display }}
+        </small>
+
+        {% if complaint.assigned_admin %}
+        <small class="text-muted d-block mb-3">
+          <i class="bi bi-person-check me-1"></i>
+          Dodijeljen: <strong>{{ complaint.assigned_admin.username }}</strong>
+        </small>
+        {% else %}
+        <small class="text-muted d-block mb-3 fst-italic">
+          <i class="bi bi-hourglass me-1"></i>Čeka admina...
+        </small>
+        {% endif %}
+
+        {% if complaint.status != 'RESOLVED' %}
+        <a href="{% url 'complaints:chat' complaint.id %}"
+           class="btn text-white w-100"
+           style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+          <i class="bi bi-chat me-2"></i>Otvori chat
+        </a>
+        {% else %}
+        <a href="{% url 'complaints:chat' complaint.id %}"
+           class="btn btn-outline-secondary w-100">
+          <i class="bi bi-eye me-2"></i>Pregledaj
+        </a>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="card-body p-5 text-center">
+    <i class="bi bi-check-circle text-success" style="font-size: 4rem; opacity: 0.4;"></i>
+    <h4 class="fw-bold mt-4 mb-2">Nemate žalbi</h4>
+    <p class="text-muted mb-4">Još niste poslali nijednu žalbu.</p>
+    <a href="{% url 'complaints:create' %}"
+       class="btn btn-lg px-5 text-white shadow-sm"
+       style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
+      <i class="bi bi-plus-circle me-2"></i>Pošalji žalbu
+    </a>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

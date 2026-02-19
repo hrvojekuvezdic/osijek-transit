@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'transit',
     'delays',
     'home',
+    'complaints',
 ]
 
 ASGI_APPLICATION = 'osijek_transit.asgi.application'

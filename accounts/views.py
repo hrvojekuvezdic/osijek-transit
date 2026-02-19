@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .forms import UserRegistrationForm, UserLoginForm
 from transit.models import FavoriteLine, FavoriteStation
+from complaints.models import Complaint
 from django.urls import reverse
 
 
@@ -70,10 +71,18 @@ def profile(request):
     favorite_lines = FavoriteLine.objects.filter(user=request.user).select_related('line')
     favorite_stations = FavoriteStation.objects.filter(user=request.user).select_related('station')
 
+    user_complaints = []
+    if request.user.role == 'PASSENGER':
+        user_complaints = Complaint.objects.filter(
+            passenger=request.user
+        ).order_by('-created_at')[:5]
+
     context = {
         'favorite_lines': favorite_lines,
         'favorite_stations': favorite_stations,
+        'user_complaints': user_complaints,
     }
+
     return render(request, 'accounts/profile.html', context)
 
 
