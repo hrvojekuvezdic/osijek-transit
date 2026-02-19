@@ -33,26 +33,33 @@
 <div class="row g-4">
   {% for info in infos %}
   <div class="col-md-6 col-lg-4">
-    <div class="card h-100 border-0 shadow-sm rounded-4 hover-lift" style="border-left: 4px solid #1e40af; cursor: default;">
+    <div class="card h-100 border-0 shadow-sm rounded-4 hover-lift position-relative"
+        style="border-left: 4px solid #1e40af; cursor: pointer;">
+
+      <a href="{% url 'transit:info_detail' info.id %}"
+        class="position-absolute top-0 start-0 w-100 text-decoration-none"
+        style="height: calc(100% - 69px); z-index: 1;">
+      </a>
+
       <div class="card-header border-bottom py-3" style="background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);">
         <div class="d-flex justify-content-between align-items-start gap-2">
-          <a href="{% url 'transit:info_detail' info.id %}"
-            class="text-white text-decoration-none stretched-link fw-bold">
-            {{ info.title }}
-          </a>
+          <span class="text-white fw-bold">{{ info.title }}</span>
           <span class="badge bg-info px-2 py-1">
             {{ info.get_info_type_display }}
           </span>
         </div>
       </div>
+
       <div class="card-body p-4">
         <p class="card-text mb-3">{{ info.description }}</p>
 
         {% if info.line %}
         <div class="mb-3 pb-3 border-bottom">
-          <small class="text-muted text-uppercase fw-semibold d-block mb-2" style="font-size: 0.7rem; letter-spacing: 0.05em;">Linija</small>
+          <small class="text-muted text-uppercase fw-semibold d-block mb-2"
+                style="font-size: 0.7rem; letter-spacing: 0.05em;">Linija</small>
           <div>
-            <span class="badge text-white px-3 py-2" style="background-color: {{ info.line.color }};">
+            <span class="badge text-white px-3 py-2"
+                  style="background-color: {{ info.line.color }};">
               {{ info.line.number }}
             </span>
             <span class="ms-2">{{ info.line.name }}</span>
@@ -73,10 +80,12 @@
         </div>
       </div>
       {% if user.is_authenticated and user.role == 'ADMIN' %}
-      <div class="card-footer bg-white border-top py-3">
-        <form method="post" action="{% url 'transit:info_delete' info.id %}" class="d-inline">
+      <div class="card-footer bg-white border-top py-3" style="position: relative; z-index: 2;">
+        <form method="post" action="{% url 'transit:info_delete' info.id %}">
           {% csrf_token %}
-          <button type="submit" class="btn btn-danger w-100 hover-lift" onclick="return confirm('Sigurno želite obrisati ovu obavijest?')" style="transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+          <button type="submit" class="btn btn-danger w-100 hover-lift"
+                  onclick="return confirm('Sigurno želite obrisati ovu obavijest?')"
+                  style="transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
             <i class="bi bi-trash me-2"></i>Obriši
           </button>
         </form>
