@@ -142,9 +142,9 @@ class Route(models.Model):
 
 class Vehicle(models.Model):
     VEHICLE_STATUS = [
-        ('ACTIVE', 'Active'),
-        ('INACTIVE', 'Inactive'),
-        ('MAINTENANCE', 'Maintenance'),
+        ('ACTIVE', 'Aktivno'),
+        ('INACTIVE', 'Neaktivno'),
+        ('MAINTENANCE', 'Servis'),
     ]
 
     vehicle_id = models.CharField(max_length=20, unique=True)
@@ -160,7 +160,7 @@ class Vehicle(models.Model):
 
     current_direction = models.CharField(
         max_length=10,
-        choices=[('OUTBOUND', 'Outbound'), ('INBOUND', 'Inbound')],
+        choices=[('OUTBOUND', 'Polazak'), ('INBOUND', 'Dolazak')],
         default='OUTBOUND'
     )
 

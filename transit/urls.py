@@ -41,4 +41,6 @@ urlpatterns = [
     # vehicles
     path('vehicles/assign/', views.assign_vehicle, name='assign_vehicle'),
     path('vehicles/', views.vehicle_list, name='vehicle_list'),
+    path('vehicles/create/', views.vehicle_create, name='vehicle_create'),
+    path('vehicles/<int:vehicle_id>/delete/', views.vehicle_delete, name='vehicle_delete'),
 ]

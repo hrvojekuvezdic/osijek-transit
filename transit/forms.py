@@ -76,3 +76,17 @@ class AssignVehicleForm(forms.Form):
             driver=None,
             status__in=['ACTIVE', 'INACTIVE']
         ).select_related('line').order_by('line__number')
+
+class VehicleForm(forms.ModelForm):
+    class Meta:
+        model = Vehicle
+        fields = ['vehicle_id', 'line', 'status', 'current_direction']
+        widgets = {
+            'vehicle_id': forms.TextInput(attrs={
+                'class': 'form-control form-control-lg',
+                'placeholder': 'npr. T-101'
+            }),
+            'line': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+            'status': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+            'current_direction': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+        }

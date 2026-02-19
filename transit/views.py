@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.http import JsonResponse, HttpResponse
 from accounts.models import CustomUser
 from django.db.models import Q
-from .forms import InfoPanelForm, LineForm, StationForm, AddStationToLineForm, RegenerateScheduleForm, AssignVehicleForm
+from .forms import InfoPanelForm, LineForm, StationForm, AddStationToLineForm, RegenerateScheduleForm, AssignVehicleForm, VehicleForm
 from django.core.management import call_command
 from io import StringIO
 from django.template.loader import render_to_string
@@ -763,3 +763,35 @@ def vehicle_list(request):
         'active_count': vehicles.filter(status='ACTIVE').count(),
         'with_driver_count': vehicles.filter(driver__isnull=False).count(),
     })
+
+@login_required
+def vehicle_create(request):
+    if request.user.role != 'ADMIN':
+        return redirect('home:home')
+
+    if request.method == 'POST':
+        form = VehicleForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Vozilo uspješno dodano.')
+            return redirect('transit:vehicle_list')
+    else:
+        form = VehicleForm()
+
+    return render(request, 'transit/vehicle_form.html', {'form': form})
+
+
+@login_required
+def vehicle_delete(request, vehicle_id):
+    if request.user.role != 'ADMIN':
+        return redirect('home:home')
+
+    vehicle = get_object_or_404(Vehicle, pk=vehicle_id)
+
+    if request.method == 'POST':
+        vehicle_name = vehicle.vehicle_id
+        vehicle.delete()
+        messages.success(request, f'Vozilo {vehicle_name} uspješno obrisano.')
+        return redirect('transit:vehicle_list')
+
+    return redirect('transit:vehicle_list')

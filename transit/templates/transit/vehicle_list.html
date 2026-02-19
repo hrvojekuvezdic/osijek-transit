@@ -12,6 +12,11 @@
       </h1>
       <p class="text-white opacity-75 mb-0">Pregled svih vozila i vozača</p>
     </div>
+    {% if user.role == 'ADMIN' %}
+      <a href="{% url 'transit:vehicle_create' %}" class="btn btn-light btn-lg shadow-sm">
+        <i class="bi bi-plus-circle me-2"></i>Dodaj vozilo
+      </a>
+    {% endif %}
     {% if user.role in 'DRIVER' %}
     <a href="{% url 'transit:assign_vehicle' %}" class="btn btn-light btn-lg shadow-sm">
       <i class="bi bi-key me-2"></i>Preuzmi vozilo
@@ -54,6 +59,9 @@
             <th class="fw-semibold text-muted" style="font-size: 0.85rem;">VOZAČ</th>
             <th class="fw-semibold text-muted" style="font-size: 0.85rem;">PREUZETO</th>
             <th class="fw-semibold text-muted" style="font-size: 0.85rem;">SMJER</th>
+            {% if user.role == 'ADMIN' %}
+            <th class="fw-semibold text-muted" style="font-size: 0.85rem;">AKCIJE</th>
+            {% endif %}
           </tr>
         </thead>
         <tbody>
@@ -108,6 +116,18 @@
                 </span>
               {% endif %}
             </td>
+            {% if user.role == 'ADMIN' %}
+            <td>
+              <form method="post" action="{% url 'transit:vehicle_delete' vehicle.pk %}"
+                    class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger"
+                        onclick="return confirm('Sigurno želite obrisati vozilo {{ vehicle.vehicle_id }}?')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+            {% endif %}
           </tr>
           {% empty %}
           <tr>
