@@ -712,8 +712,7 @@ def station_schedule_to_pdf(request, station_id):
 
 @login_required
 def assign_vehicle(request):
-    if request.user.role not in ('DRIVER', 'ADMIN'):
-        messages.error(request, 'Nemate ovlasti.')
+    if not request.user.role == 'DRIVER':
         return redirect('home:home')
 
     my_vehicle = Vehicle.objects.filter(driver=request.user).first()
@@ -754,7 +753,6 @@ def assign_vehicle(request):
 @login_required
 def vehicle_list(request):
     if request.user.role not in ('DRIVER', 'ADMIN'):
-        messages.error(request, 'Nemate ovlasti.')
         return redirect('home:home')
 
     vehicles = Vehicle.objects.select_related('line', 'driver').order_by('line__number', 'vehicle_id')

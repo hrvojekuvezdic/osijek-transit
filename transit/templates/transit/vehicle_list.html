@@ -12,7 +12,7 @@
       </h1>
       <p class="text-white opacity-75 mb-0">Pregled svih vozila i vozača</p>
     </div>
-    {% if user.role in 'DRIVER,ADMIN' %}
+    {% if user.role in 'DRIVER' %}
     <a href="{% url 'transit:assign_vehicle' %}" class="btn btn-light btn-lg shadow-sm">
       <i class="bi bi-key me-2"></i>Preuzmi vozilo
     </a>
