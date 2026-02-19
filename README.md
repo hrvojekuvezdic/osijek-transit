@@ -9,6 +9,8 @@
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5%2E3-purple)
 ![WebSockets](https://img.shields.io/badge/WebSockets-Channels-orange)
 
+<img width="1908" height="940" alt="Image" src="https://github.com/user-attachments/assets/73bd449b-5aff-432d-bcc2-045261121551" />
+
 ---
 
 ## Table of Contents
@@ -107,11 +109,16 @@ python manage.py osrm_simulate_vehicles --speed <speed> --interval 2 --loop
 - Detailed station displays per line
 - Search stations
 - Display travel direction (outbound/inbound)
+- Add, edit, delete lines (admin only)
+- Add, edit, delete stations (admin only)
+- PDF schedule export per station
 
 ### Schedule System
 - Dynamic schedules by day type (weekday, Saturday, Sunday)
 - Display next 5 arrivals at each station in quick view
-- Delay calculation
+- Delay calculation applied to real-time arrivals
+- Full timetable without delay applied (raw data)
+- Regenerate schedules per line/direction/day type (admin only)
 - Integration with active delays
 
 ### Live Tracking
@@ -119,6 +126,9 @@ python manage.py osrm_simulate_vehicles --speed <speed> --interval 2 --loop
 - Leaflet.js map with markers
 - Statistics: active vehicles, average speed, active lines
 - WebSocket real-time updates
+- Vehicle list with assigned drivers (admin/driver only)
+- Vehicle management: add, delete vehicles (admin only)
+- Driver vehicle assignment system
 
 ### Delay System
 - Delay reporting by drivers/administrators
@@ -126,27 +136,40 @@ python manage.py osrm_simulate_vehicles --speed <speed> --interval 2 --loop
 - Group delays by line
 - Resolved delay history
 
-### Chat (Reports)
-- Real-time chat for communication
+### Chat
+- Real-time public chat for all users
 - WebSocket-powered messaging
 - Role-based badges (Admin, Driver, Passenger)
+- Message history (last hour)
+
+### Complaints
+- Passengers can submit complaints
+- Admin sees list of open complaints and can take ownership
+- Private 1-on-1 chat per complaint via WebSocket
+- Complaint status tracking (Open, In Progress, Resolved)
+- Complaint history in passenger profile
 
 ### Info Panel
 - Notices about maintenance, changes, special events
 - Different types (Info, Warning, Event, Maintenance)
+- Priority levels (Low, Medium, High)
 - Link notices to specific lines
 - Time-limited announcements
+- Detail view per notice
 
 ### Favorite Lines & Stations
 - Save favorite lines and stations
-- Quick access to favorites
+- Quick access to favorites on home page
+- Live delay status shown on favorite lines
+- Undo remove favorite action
 - Personalized profile view
 
 ### User System
 - Registration and authentication
 - Three user roles: Admin, Driver, Passenger
-- Personalized profile with favorite lines/stations
-- Role-based permissions
+- Personalized profile with favorite lines, stations and complaint history
+- Role-based permissions and access control
+- Share station schedule via link or native share (mobile)
 
 ---
 
@@ -171,7 +194,7 @@ python manage.py osrm_simulate_vehicles --speed <speed> --interval 2 --loop
 
 ---
 
-## User Roles
+## Role-Based Access Control
 
 ### Passenger
 - View lines and stations
