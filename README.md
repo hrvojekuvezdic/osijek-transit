@@ -1,15 +1,14 @@
 # Osijek Transit - Public Transport System
 
-**Osijek Transit** is a web application for tracking public city transport in real-time. The system enables users to view lines, stations, schedules, live tram tracking and delay reporting. 
+**Osijek Transit** is a web application for tracking public city transport in real-time. The system enables users to view lines, stations, schedules, live tram tracking, delay reporting, file and view complaints and many other features. 
 
 **This is a project for Software Engineering course. All data used is fake and/or simulated for the purpose of the project.**
 
-![Django](https://img.shields.io/badge/Django-6%2E0-green)
-![Python](https://img.shields.io/badge/Python-3%2E11%2B-blue)
+![Django](https://img.shields.io/badge/Django-6%2E0%2E2-green)
+![Python](https://img.shields.io/badge/Python-3%2E12%2B-blue)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5%2E3-purple)
-![WebSockets](https://img.shields.io/badge/WebSockets-Channels-orange)
-
-<img width="1908" height="940" alt="Image" src="https://github.com/user-attachments/assets/73bd449b-5aff-432d-bcc2-045261121551" />
+![WebSockets](https://img.shields.io/badge/WebSockets-Daphne-orange)
+![Redis](https://img.shields.io/badge/Redis-Server-red)
 
 ---
 
@@ -17,6 +16,7 @@
 
 - [Installation](#installation)
 - [Running](#running)
+- [Images](#images)
 - [Features](#features)
 - [Technologies](#technologies)
 - [User Roles](#user-roles)
@@ -56,11 +56,19 @@ pip install -r requirements.txt
 
 Database (dbsqlite3) is included in the repository for the purposes of the project.
 
-For steps 1, 2 and 4 it is suggested to open three separate terminals: one for Redis server, one for development server and one for simulating traffic.
+For steps 2 and 4 it is suggested to open two separate terminals: one for development server and one for simulating traffic.
 
 ### 1. Start Redis server
 ```bash
 redis-server
+```
+or to run in background:
+```bash
+sudo systemctl start redis
+```
+
+```bash
+redis-cli ping  # should return PONG
 ```
 
 ### 2. Start development server
@@ -70,7 +78,7 @@ python manage.py runserver
 
 ### 3. Access the application
 ```
-HTTP: http://localhost:8000
+HTTP: http://localhost:8000/
 Admin: http://localhost:8000/admin/
 ```
 
@@ -93,12 +101,39 @@ username: vozac
 password: asdfasdf.1
 ```
 
+All other accounts can be viewed in the admin dashboard. 
+
+All admin accounts' passwords are:
+```
+admin
+```
+
+All non-admin accounts' passwords are:
+```
+asdfasdf.1
+```
 
 ### 4. Simulate traffic
-The _osrm_simulate_vehicles.py_ is a Python script that simulates traffic. It uses the OSRM (Open Source Routing Machine) API which generates a route passing all the stations. It then periodically updates the coordinates of all the vehicles along that route. Speed of vehicles is adjusted based on distance to a station (slowing down and speeding up). The script is adjusted to be a Django management command and is ran as follows (speed of 12 to 15 km/h is recommended):
+City of Osijek does not provide a public API for real-time tram locations. To demonstrate live tracking functionality, a simulation script is included 
+that moves vehicles along their OSRM-generated routes and broadcasts position updates via WebSocket.
+
+OSRM (Open Source Routing Machine) is an open-source routing engine that calculates paths along the actual road network.
+
+The script is adjusted to be a Django management command and is ran as follows (speed of 12 to 15 km/h is recommended):
 ```bash
 python manage.py osrm_simulate_vehicles --speed <speed> --interval 2 --loop
 ```
+
+---
+
+## Images
+
+<img width="1908" height="940" alt="Image" src="https://gitlab.com/-/project/78308694/uploads/5ab5ffae72799e213f17f081e2ef0765/Screenshot_2026-02-19_at_19-28-25_Po%C4%8Detna_-_Osijek_Transit.png" />
+
+<img width="1908" height="940" alt="Image" src="https://gitlab.com/-/project/78308694/uploads/b7ae2664bfc624a86ba7cc49456956a2/Screenshot_2026-02-19_at_19-38-42_1_-_Zeleno_polje_-_Vi%C5%A1njevac_-_Osijek_Transit.png" />
+
+<img width="1908" height="940" alt="Image" src="https://gitlab.com/-/project/78308694/uploads/2bea68d8c852a9cc35ef4f0e9e0ebdff/Screenshot_2026-02-19_at_19-37-10_Live_Tracking_-_Osijek_Transit.png" />
+
 
 ---
 
@@ -197,25 +232,29 @@ python manage.py osrm_simulate_vehicles --speed <speed> --interval 2 --loop
 ## Role-Based Access Control
 
 ### Passenger
-- View lines and stations
-- Track schedules
-- Live tracking
-- Save favorite lines/stations
-- Access to chat
-- View delays
+- View lines, stations and schedules
+- Live tram tracking
+- Save favorite lines and stations
+- View delay information
+- Access public chat
+- View info panel announcements
+- Submit and track complaints via private chat
+- Share station schedules via link
 
 ### Driver
-- Everything Passanger can do
 - Report delays
 - Resolve own delays
+- Assign and release a vehicle
+- View vehicle list with assigned drivers
 
 ### Administrator
-- Full access to all features
-- Add/edit/delete lines and stations
-- Manage users
-- Create announcements
+- Add, edit and delete lines and stations
+- Add and delete vehicles
+- Create and delete info panel announcements
 - Regenerate schedules
 - Resolve all delays
+- View and manage all complaints
+- Take ownership of open complaints and respond via private chat
 
 ---
 
