@@ -29,7 +29,7 @@ class Command(BaseCommand):
             INTERVALS = [
                 (time(4, 15), time(7, 15), 15),
                 (time(7, 23), time(20, 15), 8),
-                (time(20, 30), time(0, 0), 10),
+                (time(20, 30), time(23, 50), 10),
             ]
         elif DAY_TYPE == 'SATURDAY' and DIRECTION == 'OUTBOUND':
             INTERVALS = [
@@ -45,11 +45,11 @@ class Command(BaseCommand):
             ]
         elif DAY_TYPE == 'SUNDAY' and DIRECTION == 'OUTBOUND':
             INTERVALS = [
-                (time(6, 0), time(23, 0), 15),
+                (time(6, 0), time(23, 30), 15),
             ]
         elif DAY_TYPE == 'SUNDAY' and DIRECTION == 'INBOUND':
             INTERVALS = [
-                (time(6, 15), time(23, 15), 15),
+                (time(6, 15), time(23, 45), 15),
             ]
         else:
             self.stdout.write(self.style.ERROR('Define intervals for this combination'))
@@ -63,6 +63,12 @@ class Command(BaseCommand):
         if not line_stations.exists():
             self.stdout.write(self.style.ERROR(f'No stations found for Line {LINE_NUMBER} {DIRECTION}'))
             return
+
+        deleted_count, _ = Schedule.objects.filter(
+            line_station__in=line_stations,
+            day_type=DAY_TYPE
+        ).delete()
+        self.stdout.write(self.style.WARNING(f'Deleted {deleted_count} existing schedules for Line {LINE_NUMBER} {DIRECTION} {DAY_TYPE}'))
 
         created = 0
         for ls in line_stations:

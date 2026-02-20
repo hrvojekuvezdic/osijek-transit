@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Delay
+from .models import Delay, ChatMessage
 
 class DelayAdmin(admin.ModelAdmin):
     list_display = ['line', 'station', 'delay_type', 'delay_minutes', 'reported_by', 'reported_at', 'resolved']
@@ -16,3 +16,4 @@ class DelayAdmin(admin.ModelAdmin):
         super().save_model(request, obj, form, change)
 
 admin.site.register(Delay, DelayAdmin)
+admin.site.register(ChatMessage)

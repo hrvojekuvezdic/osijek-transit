@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Line, Station, LineStation, Schedule, Vehicle, Route, InfoPanel
+from .models import Line, Station, LineStation, Schedule, Vehicle, Route, InfoPanel, FavoriteLine, FavoriteStation
 
 
 class LineStationInline(admin.TabularInline):
@@ -68,3 +68,5 @@ admin.site.register(Schedule, ScheduleAdmin)
 admin.site.register(Vehicle, VehicleAdmin)
 admin.site.register(Route, RouteAdmin)
 admin.site.register(InfoPanel)
+admin.site.register(FavoriteLine)
+admin.site.register(FavoriteStation)
