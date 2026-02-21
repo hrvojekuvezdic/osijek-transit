@@ -183,9 +183,6 @@
     {% if user.is_authenticated and user.role == 'ADMIN' %}
     <div class="card border-0 shadow-sm rounded-4 border-danger">
       <div class="card-body p-4">
-        <h5 class="fw-bold mb-3 text-danger">
-          <i class="bi bi-shield-lock me-2"></i>Admin akcije
-        </h5>
         <form method="post" action="{% url 'transit:info_delete' info.id %}" class="d-inline">
           {% csrf_token %}
           <button type="submit" class="btn btn-danger px-4"
