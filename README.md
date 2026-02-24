@@ -4,8 +4,6 @@
 
 **This is a project for Software Engineering course. All data used is fake and/or simulated for the purpose of the project.**
 
-Temporary link to video presentation: https://www.youtube.com/watch?v=p1fV1iHZoBA
-
 ![Django](https://img.shields.io/badge/Django-6%2E0%2E2-green)
 ![Python](https://img.shields.io/badge/Python-3%2E12%2B-blue)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5%2E3-purple)
