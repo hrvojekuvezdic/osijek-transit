@@ -1,4 +1,5 @@
 from django.db import models
+import uuid
 
 class Complaint(models.Model):
     STATUS_CHOICES = [
@@ -31,10 +32,15 @@ class Complaint(models.Model):
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='OTHER')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='OPEN')
 
-    room_name = models.CharField(max_length=100, unique=True)
+    room_name = models.CharField(max_length=100, unique=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        if not self.room_name:
+            self.room_name = uuid.uuid4().hex
+        super().save(*args, **kwargs)
 
     class Meta:
         ordering = ['-created_at']
