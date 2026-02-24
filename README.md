@@ -19,7 +19,7 @@
 - [Images](#images)
 - [Features](#features)
 - [Technologies](#technologies)
-- [User Roles](#user-roles)
+- [Role-Based Access Control](#role-based-access-control)
 - [Author](#author)
 
 ---
